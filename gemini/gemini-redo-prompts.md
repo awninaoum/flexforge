@@ -37,3 +37,18 @@ Tip for the next batches: start each Gemini request with the outfit line above, 
 The outfit is back to the orange tank top. Good.
 19. **seated-pike-compressions.jpg** (no. 112). LEFT: sitting tall, legs straight together, hands on the floor beside her knees. RIGHT: both STRAIGHT legs lifted a few centimetres off the floor (knees not bent), hands pressing down.
 20. **dumbbell-standing-calf-raise.jpg** (no. 114). LEFT: standing holding dumbbells, heels flat. RIGHT: same, risen high onto her toes, heels clearly off the floor.
+
+## Pictures 117–166
+
+21. **pseudo-planche-lean.jpg** (no. 122). LEFT: high plank, hands turned out, shoulders over the hands. RIGHT: same plank, shoulders leaned well forward past the hands, on the tips of her toes, arms straight.
+22. **wrist-push-ups.jpg** (no. 134). LEFT: kneeling on all fours with the BACKS of her hands on the floor, fingers pointing towards her knees. RIGHT: same, leaning forward so the wrists bend further.
+23. **plank-reach.jpg** (no. 135). LEFT: high plank. RIGHT: high plank with one arm reaching straight forward at shoulder height, hips level.
+24. **side-lying-leg-raise-bent-knee.jpg** (no. 137). LEFT: lying on her side, knees bent 90 degrees and stacked. RIGHT: top knee lifted up and open like a clam, keeping the knee BENT.
+25. **childs-pose-walkouts.jpg** (no. 138). LEFT: child's pose, arms straight ahead. RIGHT: hands walked over to the right side, side of the body stretched.
+26. **low-squat-heel-raise.jpg** (no. 140). LEFT: low squat holding a dumbbell at her chest, heels flat. RIGHT: same low squat, heels lifted high off the floor.
+27. **kneeling-shin-foot-stretch.jpg** (no. 141). LEFT: kneeling, sitting back on her heels, tops of the feet flat on the floor. RIGHT: same, hands behind her, leaning back so the knees lift off the floor.
+28. **toe-spreading-toe-yoga.jpg** (no. 142). Close view of her bare feet, sitting on a chair. LEFT: big toe lifted, other toes down. RIGHT: big toe down, other four toes lifted.
+29. **plate-overhead-90-90.jpg** (no. 143). LEFT: sitting on the floor in a 90/90 position (front shin across, back leg bent to the side behind), holding a weight plate overhead. RIGHT: same, torso turned and leaning forward over the front shin with the plate still overhead.
+30. **parallel-bar-dips.jpg** (no. 155). LEFT: supporting herself on straight arms on the parallel bars, feet off the floor. RIGHT: lowered with elbows bent 90 degrees, feet still off the floor.
+31. **wrist-extensor-stretch.jpg** (no. 157). LEFT: standing at a table, palms flat. RIGHT: BACKS of the hands on the table, fingers pointing towards her, arms straight.
+32. **calf-raises-on-step.jpg** (no. 165). LEFT: balls of the feet on a step, heels dropped well below the step. RIGHT: risen high onto her toes, heels well above the step.
