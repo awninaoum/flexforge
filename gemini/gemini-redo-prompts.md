@@ -93,3 +93,8 @@ Not used (old picture kept):
 - Whole batch (263–282) is in the new realistic brunette style, like 257–262. If you want one look across the app, redo them in the flat cartoon style with the auburn ponytail and bright orange tank top.
 - 265 wall-supported-shoulder-external-rotation-stretch: both panels look the same. RIGHT: same forearm on the wall, chest and feet clearly turned away from the wall, front of the shoulder visibly stretched.
 - 266 wall-slides-serratus-wall-press: uses palms, not forearms. LEFT: forearms flat on the wall at chest height; RIGHT: forearms slid up into a Y overhead.
+
+## ChatGPT batch 283–292 (2026-12-16)
+- Same realistic brunette style as 257–282 (see style note above).
+- 290 straight-bar-dips: shows a handstand on the bar, which is wrong. LEFT: upright, supported on straight arms above a single horizontal bar, bar at her hips, legs hanging below the bar. RIGHT: elbows bent, leaning forward, bar at her chest, legs still below.
+- 292 muscle-up: RIGHT bar is shorter than LEFT and she floats. Keep the same tall pull-up bar in both panels; RIGHT: torso above the bar on straight arms, bar at hip level, legs hanging below.
