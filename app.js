@@ -73,7 +73,7 @@ const KEY = 'flexforge.v1';
 const DEF = { v: 2, start: todayKey(), sess: 'pm', rest: 20, ready: 5, sound: 'On', voice: 'On', level: 'Beginner', weight: 65, equip: ['dumbbell', 'barbell', 'box or bench'], equipV: 2, load: {},
   done: {}, sessions: [], logs: [], swaps: {}, goals: {}, custom: [], depth: [], weights: [], tests: {},
   focus: { muscles: [], ex: [], min: 20, mode: 'muscles' }, adapt: {}, dayAdj: 1, efforts: [], effortMark: 0, checkins: [], rem: { on: false, am: '07:00', pm: '18:00', fired: {} },
-  box: { rounds: 3, round: 120, rest: 60, prep: 10, calls: 'On' }, warmup: 'On', photos: [] };
+  box: { rounds: 3, round: 120, rest: 60, prep: 10, calls: 'On' }, warmup: 'On', photos: [], vrate: 0.85 };
 let S = structuredClone(DEF), storageOK = true;
 try {
   const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -99,7 +99,7 @@ function tone(f = 880, ms = 120, vol = .25, type = 'sine', when = 0) {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + ms / 1000); o.start(t); o.stop(t + ms / 1000 + .02);
   } catch (e) {}
 }
-function say(t, soft) { try { if (S.sound !== 'On' || S.voice !== 'On' || !window.speechSynthesis) return; if (soft && speechSynthesis.speaking) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.1; u.lang = 'en-GB'; speechSynthesis.speak(u); } catch (e) {} }
+function say(t, soft) { try { if (S.sound !== 'On' || S.voice !== 'On' || !window.speechSynthesis) return; if (soft && speechSynthesis.speaking) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = S.vrate || 0.85; u.lang = 'en-GB'; speechSynthesis.speak(u); } catch (e) {} }
 const bell = (n = 1) => { for (let i = 0; i < n; i++) { tone(1568, 900, .22, 'sine', i * .35); tone(2350, 600, .1, 'sine', i * .35); tone(784, 1100, .12, 'triangle', i * .35); } };
 let wake = null;
 const keepAwake = async on => { try { if (on && !wake && navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); if (!on && wake) { await wake.release(); wake = null; } } catch (e) {} };
@@ -621,6 +621,7 @@ function sheetSettings() {
     <div class="srow"><span>Get-ready countdown</span>${ch('ready', [3, 5, 10, 15], v => v + 's')}</div>
     <div class="srow"><span>Beeps</span>${ch('sound', ['On', 'Off'])}</div>
     <div class="srow"><span>Voice: how-to, 3-2-1, "halfway"</span>${ch('voice', ['On', 'Off'])}</div>
+    <div class="srow"><span>Voice speed</span><div class="chips">${[[0.7, 'Slow'], [0.85, 'Normal'], [1, 'Fast']].map(([v, t]) => `<button data-act="vrate" data-v="${v}" aria-pressed="${(S.vrate || 0.85) == v}">${t}</button>`).join('')}</div></div>
     <div class="srow"><span>Warm-up and cool-down (PM and merged)</span>${ch('warmup', ['On', 'Off'])}</div>
     <div class="srow"><span>Level</span>${ch('level', Object.keys(LVL))}</div>
     <div class="srow"><span>Overall intensity (from your effort ratings)</span><span><b>${Math.round((S.dayAdj || 1) * 100)}%</b>${S.dayAdj !== 1 ? ' <button class="btn sm ghost" style="display:inline-flex" data-act="dayAdjReset">Reset</button>' : ''}</span></div>
@@ -960,6 +961,7 @@ document.addEventListener('click', ev => {
     case 'routine': { const r = ROUTINES.find(x => x.id === d.r); if (r) startPlayer(routineItems(r), { N: 'focus', kind: 'routine' }); break; }
     case 'phKind': phKind = d.k; phA = phB = null; draw(); break;
     case 'phDel': if (b.dataset.sure) phDel(d.id); else { b.dataset.sure = 1; b.textContent = 'Tap again'; } break;
+    case 'vrate': S.vrate = +d.v; save(); sheetSettings(); say('This is the voice speed.'); break;
     case 'chartM': chartM = d.k; draw(); break;
     case 'imgCheck': imgCheck(); break;
     case 'equip': { const i = S.equip.indexOf(d.v); i < 0 ? S.equip.push(d.v) : S.equip.splice(i, 1); save(); draw(); break; }
