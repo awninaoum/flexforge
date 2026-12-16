@@ -655,25 +655,50 @@ const vidOf = id => { const v = typeof VIDEOS !== 'undefined' && VIDEOS[id]; if 
 let vidTimer = 0;
 function vidEmbed(v) {
   const yt = v.url.match(/(?:shorts\/|youtu\.be\/|[?&]v=|embed\/)([\w-]{11})/);
-  if (yt) return { src: `https://www.youtube-nocookie.com/embed/${yt[1]}?playsinline=1&autoplay=1&rel=0&modestbranding=1${v.st ? '&start=' + v.st : ''}${v.en ? '&end=' + v.en : ''}`, fb: false };
-  if (/facebook\.com|fb\.watch/.test(v.url)) return { src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(v.url)}&show_text=false&autoplay=true&mute=false${v.st ? '&t=' + v.st : ''}`, fb: true };
+  if (yt) return { src: `https://www.youtube-nocookie.com/embed/${yt[1]}?playsinline=1&autoplay=1&rel=0&modestbranding=1${v.st ? '&start=' + Math.floor(v.st) : ''}${v.en ? '&end=' + Math.ceil(v.en) : ''}`, fb: false };
+  if (/facebook\.com|fb\.watch/.test(v.url)) return { src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(v.url)}&show_text=false&autoplay=true&mute=false${v.st ? '&t=' + Math.floor(v.st) : ''}`, fb: true };
   return null;
+}
+let fbP = null, fbPoll = 0, fbSDK = null;
+function loadFB() {
+  if (fbSDK) return fbSDK;
+  fbSDK = new Promise((ok, no) => {
+    window.fbAsyncInit = () => { FB.init({ xfbml: false, version: 'v19.0' }); ok(); };
+    const sc = document.createElement('script'); sc.src = 'https://connect.facebook.net/en_US/sdk.js'; sc.async = true; sc.onerror = no; document.head.appendChild(sc);
+    setTimeout(no, 8000);
+  });
+  fbSDK.catch(() => { fbSDK = null; });
+  return fbSDK;
+}
+function fbEnd(v) { // pause at the end second and offer a replay
+  if (fbP) try { fbP.pause(); } catch (e) {}
+  clearInterval(fbPoll); const o = document.createElement('div'); o.className = 'vidend'; o.innerHTML = '<button class="btn sm" data-vact="replay">↻ Replay clip</button>'; $('vidFrame').appendChild(o);
 }
 function openVideo(id) {
   const v = vidOf(id), e = BY[id]; if (!v) return;
   if (P && !P.paused && P.phase !== 'ready') { P.paused = true; if (typeof pDraw === 'function') pDraw(); }
   if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
   const em = vidEmbed(v), box = $('vid');
+  const iframe = () => { $('vidFrame').innerHTML = `<iframe src="${esc(em.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(e.name)} video"></iframe>`; };
   const play = () => {
-    clearTimeout(vidTimer);
-    $('vidFrame').innerHTML = em ? `<iframe src="${esc(em.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(e.name)} video"></iframe>` : `<p class="muted" style="padding:24px;text-align:center">This video can't play inside the app.</p>`;
-    if (em && em.fb && v.en > v.st) vidTimer = setTimeout(() => { $('vidFrame').innerHTML = `<div class="vidend"><button class="btn sm" data-vact="replay">↻ Replay clip</button></div>`; }, (v.en - v.st) * 1000 + 1500);
+    clearTimeout(vidTimer); clearInterval(fbPoll);
+    if (!em) { $('vidFrame').innerHTML = `<p class="muted" style="padding:24px;text-align:center">This video can't play inside the app.</p>`; return; }
+    if (!em.fb) return iframe();
+    if (fbP && $('vidFrame').querySelector('.fb-video')) { $('vidFrame').querySelector('.vidend')?.remove(); try { fbP.seek(v.st); fbP.play(); } catch (x) {} return watch(); }
+    // Facebook: use the official SDK player so the clip can stop at the end second
+    const fid = 'ffv' + Date.now(); $('vidFrame').innerHTML = `<div id="${fid}" class="fb-video" data-href="${esc(v.url)}" data-width="400" data-show-text="false" data-allowfullscreen="true" data-autoplay="true"></div>`;
+    loadFB().then(() => {
+      const h = msg => { if (msg.type !== 'video' || msg.id !== fid) return; fbP = msg.instance; try { fbP.seek(v.st); fbP.play(); } catch (x) {} watch(); FB.Event.unsubscribe('xfbml.ready', h); };
+      FB.Event.subscribe('xfbml.ready', h); FB.XFBML.parse($('vidFrame'));
+    }).catch(() => { iframe(); if (v.en > v.st) vidTimer = setTimeout(() => fbEnd(v), (v.en - v.st) * 1000 + 4000); });
   };
-  box.innerHTML = `<div class="vidcard"><div class="vidtop"><b>${esc(e.name)}</b><button class="btn sm dark" data-vact="close" aria-label="Close video">Close</button></div><div id="vidFrame" class="vidframe"></div><div class="vidfoot muted">${v.st || v.en ? `Clip ${fmtT(v.st)}–${v.en ? fmtT(v.en) : 'end'} · ` : ''}<a href="${esc(v.url)}" target="_blank" rel="noopener">Open original</a></div></div>`;
-  box.classList.add('open'); play();
+  const watch = () => { clearInterval(fbPoll); if (!(v.en > v.st)) return; fbPoll = setInterval(() => { try { if (fbP.getCurrentPosition() >= v.en - 0.3) fbEnd(v); } catch (x) {} }, 120); };
+  box.innerHTML = `<div class="vidcard"><div class="vidtop"><b>${esc(e.name)}</b><button class="btn sm dark" data-vact="close" aria-label="Close video">Close</button></div><div id="vidFrame" class="vidframe"></div><div class="vidfoot muted">${v.st || v.en ? `Clip ${fmtT(Math.floor(v.st))}–${v.en ? fmtT(Math.round(v.en)) : 'end'} · ` : ''}<a href="${esc(v.url)}" target="_blank" rel="noopener">Open original</a></div></div>`;
+  box.classList.add('open'); fbP = null; play();
   box.onclick = ev => { const b = ev.target.closest('[data-vact]'); if (ev.target === box || (b && b.dataset.vact === 'close')) closeVideo(); else if (b && b.dataset.vact === 'replay') play(); };
 }
-function closeVideo() { clearTimeout(vidTimer); const box = $('vid'); box.classList.remove('open'); box.innerHTML = ''; }
+window.__vid = () => { try { return { sdk: typeof FB, fb: !!fbP, pos: fbP ? fbP.getCurrentPosition() : null, end: !!document.querySelector("#vidFrame .vidend") }; } catch (x) { return String(x); } };
+function closeVideo() { clearTimeout(vidTimer); clearInterval(fbPoll); try { fbP && fbP.pause(); } catch (x) {} fbP = null; const box = $('vid'); box.classList.remove('open'); box.innerHTML = ''; }
 
 /* ---------- player ---------- */
 let P = null;
