@@ -582,10 +582,14 @@ setInterval(() => {
   ['am', 'pm'].forEach(s => { if (R[s] === hm && R.fired[k + s] !== 1) { R.fired = { [k + s]: 1, ...Object.fromEntries(Object.entries(R.fired).filter(([x]) => x.startsWith(k))) }; save(); remind(`Time for your ${s.toUpperCase()} session (Day ${todayN()}).`); } });
 }, 20000);
 
+function drillList(r) {
+  const ids = r.ex.filter(id => BY[id]), nv = ids.filter(id => vidOf(id)).length;
+  return `<details class="drills"><summary>Drills${nv ? ` · ▶ ${nv} video${nv > 1 ? 's' : ''}` : ''}</summary><ul>${ids.map(id => `<li><button class="dname" data-act="ex" data-id="${id}">${esc(BY[id].name)}</button>${vidOf(id) ? `<button class="dvid" data-act="video" data-id="${id}" aria-label="Watch ${esc(BY[id].name)}">▶ Video</button>` : ''}</li>`).join('')}</ul></details>`;
+}
 function vMartial() {
   return topBar() + `<header class="hero"><span class="tag">Martial arts</span><h1 class="sm">Modules</h1><p class="sub">Each module has its own guidelines. More can be added in library.js.</p></header>
     ${MODULES.map(m => `<div class="card"><div class="mod"><span class="ic">${esc(m.name[0])}</span><div><h3 style="margin:0">${esc(m.name)}</h3><span class="${m.status === 'Planned' ? 'muted' : 'ok'}">${esc(m.status)}</span><p>${esc(m.about)}</p></div></div>
-      ${(m.sessions || []).length ? `<ul class="list" style="margin-top:8px">${m.sessions.map(r => { const its = routineItems(r); return `<li><span><b>${esc(r.name)}</b><br><span class="muted" style="font-size:13px">${esc(r.desc)} · ${its.length} moves · ${mins(its)} min</span></span><button class="btn sm" style="flex:none" data-act="modSess" data-m="${esc(m.id)}" data-s="${esc(r.id)}">Start</button></li>`; }).join('')}</ul>` : ''}
+      ${(m.sessions || []).length ? `<ul class="list" style="margin-top:8px">${m.sessions.map(r => { const its = routineItems(r); return `<li><span><b>${esc(r.name)}</b><br><span class="muted" style="font-size:13px">${esc(r.desc)} · ${its.length} moves · ${mins(its)} min</span>${drillList(r)}</span><button class="btn sm" style="flex:none;align-self:flex-start" data-act="modSess" data-m="${esc(m.id)}" data-s="${esc(r.id)}">Start</button></li>`; }).join('')}</ul>` : ''}
       <details ${m.id === 'boxing' ? 'open' : ''}><summary>Guidelines</summary><ol class="ol">${m.guidelines.map(g => `<li>${esc(g)}</li>`).join('')}</ol></details>
       <div class="frow" style="margin-top:10px">${m.tool === 'timer' ? `<button class="btn sm dark" data-act="modTimer" data-m="${esc(m.id)}">Round timer</button>` : ''}<button class="btn sm ghost" data-act="modFocus" data-m="${esc(m.id)}">Build a session</button></div></div>`).join('')}`;
 }
