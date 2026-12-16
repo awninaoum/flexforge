@@ -52,3 +52,8 @@ The outfit is back to the orange tank top. Good.
 30. **parallel-bar-dips.jpg** (no. 155). LEFT: supporting herself on straight arms on the parallel bars, feet off the floor. RIGHT: lowered with elbows bent 90 degrees, feet still off the floor.
 31. **wrist-extensor-stretch.jpg** (no. 157). LEFT: standing at a table, palms flat. RIGHT: BACKS of the hands on the table, fingers pointing towards her, arms straight.
 32. **calf-raises-on-step.jpg** (no. 165). LEFT: balls of the feet on a step, heels dropped well below the step. RIGHT: risen high onto her toes, heels well above the step.
+
+## Pictures 167–171
+
+33. **short-foot-standing-arch-lift.jpg** (no. 168). Close view of her bare feet, standing. LEFT: feet relaxed flat. RIGHT: toes and heel stay flat on the floor while the arch lifts up (foot shortens). She is NOT on her toes.
+34. **seated-dumbbell-tibialis-raise.jpg** (no. 170). LEFT: sitting on the end of a bench, knees bent 90 degrees, heels on the floor, a dumbbell held between her feet, toes down. RIGHT: same, heels stay on the floor and the toes and dumbbell lift up towards her shins.
