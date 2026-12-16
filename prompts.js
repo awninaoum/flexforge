@@ -1915,6 +1915,62 @@ const POSES = {
 "bench-nordic-curl": [
 "kneeling upright on a pad with her ankles hooked under a bench",
 "lowered forward slowly as one straight line, hands ready to catch"
+],
+"shrimping-hip-escape": [
+"lying on her back, knees bent, feet flat, both hands framing in front of her as if pushing a partner away",
+"turned onto her side, hips pushed far back away from her hands, bottom leg extended, top foot planted, body in a C shape"
+],
+"reverse-shrimp": [
+"lying on her side in a C shape, hips back, knees bent",
+"rolled back flat, pulling her body forward towards her feet with hips lifted, shoulders sliding along the mat"
+],
+"bridge-and-roll-upa": [
+"lying on her back, knees bent, feet flat near her hips, one arm tucked to her side",
+"hips bridged high and rolling over one shoulder, looking over that shoulder, opposite foot driving"
+],
+"technical-stand-up": [
+"sitting on the floor, one hand posted behind her, one foot planted, other hand raised in front of her face",
+"hips lifted, swinging the straight leg back under her, ending in a low lunge stance with the front hand up guarding"
+],
+"sit-out": [
+"on hands and toes in a low all-fours position, knees just off the floor",
+"one leg threaded through under her body, hips turned, sitting through with the top hand reaching up"
+],
+"granby-roll": [
+"on her knees and one shoulder on the mat, head turned to the side, hips high",
+"rolling across her shoulders (never on the head) with legs tucked, coming back to all fours facing the other way"
+],
+"forward-shoulder-roll": [
+"in a low lunge with one arm curved in front, chin tucked to chest",
+"rolling diagonally across her back from shoulder to opposite hip, legs tucked, ready to come up kneeling"
+],
+"backward-shoulder-roll": [
+"squatting low with her chin tucked, arms forward",
+"rolling back over one shoulder with legs tucked over, head turned to the side, coming up on one knee"
+],
+"back-breakfall": [
+"squatting low with arms crossed in front of her chest, chin tucked",
+"lying on her upper back with chin tucked, both arms slapping the mat at 45 degrees, legs raised"
+],
+"side-breakfall": [
+"standing with one leg swinging across the other, arm across her body",
+"landing on her side, chin tucked, bottom arm slapping the mat at 45 degrees, legs apart"
+],
+"sprawl": [
+"standing in a low fighting stance, hands up",
+"hips dropped to the floor, legs thrown straight back and wide, chest up, hands on the floor"
+],
+"guard-leg-circles": [
+"lying on her back, knees pulled in, both feet in the air",
+"legs circling outward in big circles, one leg further out, hips lifted slightly off the mat; faint motion arcs drawn around the feet"
+],
+"hip-heist": [
+"sitting with one hand posted behind, one foot planted and the other leg straight",
+"hips lifted and the straight leg swept back under her body, landing on one knee in a kneeling base"
+],
+"crab-walk": [
+"in a reverse tabletop, hands behind her and feet flat, hips lifted",
+"moving forward, one hand and the opposite foot lifted mid-step, hips still high"
 ]
 };
 const POSE_STYLE = "Square 1:1 image in exactly the same style as the reference picture: flat, clean vector illustration on a plain white background, the same woman (brown hair in a ponytail, orange tank top, dark navy leggings, grey trainers), full body in view, three-quarter side view, soft grey shadow on the floor, no text, no labels, no logos.";

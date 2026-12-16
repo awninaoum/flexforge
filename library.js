@@ -496,6 +496,20 @@ jefferson-curl,"Jefferson curl (light dumbbell, on bench)",Splits & flexibility,
 weighted-pancake-good-morning,Dumbbell pancake good morning,Splits & flexibility,"Adductors, hamstrings",reps,2,8,,0,2,am,dumbbell,weighted-pancake-good-morning,3.0
 weighted-cossack-squat,Goblet Cossack squat,Adductors & inner thigh,"Adductors, quads, hips",reps,3,8,,1,2,pm,dumbbell,weighted-cossack-squat,4.5
 bench-nordic-curl,Nordic curl (ankles hooked under bench),Hamstrings & posterior chain,"Hamstrings, knee tendons",reps,3,4,,0,3,pm,box or bench,bench-nordic-curl,5.0
+shrimping-hip-escape,Shrimping (hip escape),Jiu-jitsu,"Hips, core, obliques",reps,3,10,,1,1,pm,none,shrimping-hip-escape,6
+reverse-shrimp,Reverse shrimp,Jiu-jitsu,"Hips, core, glutes",reps,2,8,,1,1,pm,none,reverse-shrimp,6
+bridge-and-roll-upa,Bridge and roll (upa),Jiu-jitsu,"Glutes, core, neck",reps,3,8,,1,1,pm,none,bridge-and-roll-upa,6
+technical-stand-up,Technical stand-up,Jiu-jitsu,"Legs, core, shoulders",reps,3,6,,1,1,pm,none,technical-stand-up,6
+sit-out,Sit-out (from all fours),Jiu-jitsu,"Core, hips, shoulders",reps,3,8,,1,1,pm,none,sit-out,6
+granby-roll,Granby roll,Jiu-jitsu,"Neck, shoulders, core",reps,3,6,,1,2,pm,none,granby-roll,6
+forward-shoulder-roll,Forward shoulder roll,Jiu-jitsu,"Shoulders, back, coordination",reps,2,6,,1,1,pm,none,forward-shoulder-roll,5
+backward-shoulder-roll,Backward shoulder roll,Jiu-jitsu,"Shoulders, back, coordination",reps,2,6,,1,1,pm,none,backward-shoulder-roll,5
+back-breakfall,Back breakfall,Jiu-jitsu,"Neck, core, arms",reps,2,8,,0,1,pm,none,back-breakfall,5
+side-breakfall,Side breakfall,Jiu-jitsu,"Neck, core, arms",reps,2,6,,1,1,pm,none,side-breakfall,5
+sprawl,Sprawl,Jiu-jitsu,"Hips, core, shoulders",reps,3,10,,0,1,pm,none,sprawl,8
+guard-leg-circles,Guard leg circles (guard retention),Jiu-jitsu,"Hip flexors, core, adductors",time,3,,30,0,1,pm,none,guard-leg-circles,5
+hip-heist,Hip heist (seated base switch),Jiu-jitsu,"Hips, core, shoulders",reps,3,8,,1,1,pm,none,hip-heist,6
+crab-walk,Crab walk,Jiu-jitsu,"Triceps, glutes, shoulders",time,3,,30,0,1,pm,none,crab-walk,6
 `;
 
 /* ------------------------------------------------------------------
@@ -630,14 +644,29 @@ const MODULES = [
       'Practise slow kicks with a 2 to 3 second hold at full extension before adding speed.',
       'Train barefoot on a non-slip surface and warm up the hips and ankles first.'
     ] },
-  { id: 'jiu-jitsu', name: 'Jiu-jitsu', status: 'Planned', cats: ['Core', 'Grip, wrists & forearms', 'Hip mobility'],
-    about: 'Grappling art built on hips, grip and core. Your neck and hip repair work prepares you for it.',
+  { id: 'jiu-jitsu', name: 'Jiu-jitsu', status: 'Ready to start', tool: 'timer', preset: 'bjj', cats: ['Jiu-jitsu', 'Core', 'Grip, wrists & forearms', 'Hip mobility', 'Neck'],
+    about: 'Grappling art built on hips, grip and core. Start with the solo drills at home; your neck, hip and grip work prepares you for live rolling.',
+    sessions: [
+      { id: 'bjj-movement', name: 'Solo movement drills', desc: 'Core BJJ movements: escapes, stand-ups and bridges', hold: 40,
+        ex: ['shrimping-hip-escape', 'reverse-shrimp', 'bridge-and-roll-upa', 'technical-stand-up', 'sit-out', 'hip-heist', 'sprawl', 'guard-leg-circles'] },
+      { id: 'bjj-falls', name: 'Rolls & breakfalls', desc: 'Learn to fall and roll safely. Use a soft mat', hold: 40,
+        ex: ['back-breakfall', 'side-breakfall', 'forward-shoulder-roll', 'backward-shoulder-roll', 'granby-roll'] },
+      { id: 'bjj-conditioning', name: 'Grappling conditioning', desc: 'Crawls, sprawls and bridges for the gas tank', hold: 40,
+        ex: ['bear-crawl', 'crab-walk', 'sprawl', 'shrimping-hip-escape', 'bridge-and-roll-upa', 'technical-stand-up', 'hollow-body-hold'] },
+      { id: 'bjj-strength', name: 'Neck & grip strength', desc: 'Protect the neck and build a grip that holds', hold: 30,
+        ex: ['chin-tucks', 'isometric-neck-holds', 'towel-hang-towel-pull-ups', 'isometric-strap-towel-pull', 'arm-wrestling-style-isometric-grip', 'dead-hang', 'glute-bridge-hold'] },
+      { id: 'bjj-mobility', name: 'Grappler mobility', desc: 'Hips, spine and shoulders for guard work', hold: 40,
+        ex: ['90-90-hip-switches', 'butterfly-stretch', 'frog-stretch', 'pigeon-pose', 'cat-cow', 'kneeling-thread-the-needle', 'supine-figure-4-stretch', 'childs-pose'] }
+    ],
     guidelines: [
-      'Train with a qualified coach and a partner; never practise chokes or joint locks alone at full force.',
+      'Train with a qualified coach and a partner; never practise chokes or joint locks alone or at full force.',
       'Tap early and often. Release immediately when your partner taps.',
-      'Solo drills to start: shrimping, bridging, technical stand-up, sit-outs and forward and backward rolls.',
-      'Strengthen the neck (chin tucks, isometric neck holds) and grip before live rolling.',
-      'Keep nails short and train in clean kit to avoid skin infections.'
+      'Do rolls and breakfalls on a soft mat only. Tuck your chin and never land on your head or neck.',
+      'Granby rolls load the neck: learn them slowly with your weight on the shoulders, and skip them if your neck hurts.',
+      'Start each solo session with Grappler mobility or the auto warm-up; build to 2 or 3 solo sessions a week.',
+      'Strengthen the neck (chin tucks, isometric holds) and grip before live rolling.',
+      'Round timer presets: drilling 5 rounds of 3 minutes with 30 seconds rest; rolling 6 rounds of 5 minutes with 1 minute rest.',
+      'Keep nails short, train in clean kit and wash after every session to avoid skin infections.'
     ] }
 ];
 

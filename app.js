@@ -475,19 +475,21 @@ function vMore() {
 }
 
 /* boxing timer */
+const TPRESETS = { boxing: { label: 'Boxing', rounds: 3, round: 120, rest: 60, calls: 'On' }, drill: { label: 'BJJ drilling', rounds: 5, round: 180, rest: 30, calls: 'Off' }, roll: { label: 'BJJ rolling', rounds: 6, round: 300, rest: 60, calls: 'Off' } };
 const COMBOS = ['1-2', '1-1-2', '1-2-3', '1-2-3-2', '1-6-3-2', '2-3-2', '1-2 slip 2', '3-2-3', '1-2-5-2', 'jab body jab', '1-2 roll 2-3', '5-6-3-2'];
 let BX = { on: false, phase: 'idle', round: 0, end: 0, left: 0, paused: false, lastSec: -1, combo: '', comboAt: 0 };
 function vTimer() {
   const b = S.box, ph = BX.phase, total = ph === 'rest' ? b.rest : ph === 'prep' ? b.prep : b.round;
   const left = BX.on ? BX.left : b.round, frac = BX.on ? clamp(left / total, 0, 1) : 1, C = 2 * Math.PI * 140;
   const opt = (k, vals, f) => `<div class="srow"><span>${f}</span><div class="chips">${vals.map(v => `<button data-act="box" data-k="${k}" data-v="${v}" aria-pressed="${b[k] == v}">${k === 'round' || k === 'rest' ? fmtT(v) + (v < 60 ? 's' : '') : k === 'prep' ? v + 's' : v}</button>`).join('')}</div></div>`;
-  return topBar() + `<div class="timer"><h1 class="sm">Boxing round timer</h1>
+  const bjj = S.box.mode === 'drill' || S.box.mode === 'roll';
+  return topBar() + `<div class="timer"><h1 class="sm">${bjj ? 'Jiu-jitsu' : 'Boxing'} round timer</h1>
     <div class="ring ${ph === 'rest' ? 'rest' : ''}" id="ring"><svg viewBox="0 0 300 300"><circle class="bg" cx="150" cy="150" r="140"/><circle class="fg" id="ringFg" cx="150" cy="150" r="140" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>
     <div><span id="bxPh">${BX.on ? (ph === 'prep' ? 'GET READY' : ph === 'rest' ? 'REST' : 'ROUND ' + BX.round) : 'READY'}</span><b id="bxT">${fmtT(left)}</b><span id="bxR">${BX.on ? `${BX.round} / ${b.rounds}` : `${b.rounds} rounds`}</span></div></div>
     <div class="combo" id="bxC">${esc(BX.combo)}</div>
     <div class="ctrl">${BX.on ? `<button data-act="bxStop" aria-label="Stop">${ICON.close.replace('class="i"', '')}</button><button class="main" data-act="bxPause" aria-label="${BX.paused ? 'Resume' : 'Pause'}">${BX.paused ? ICON.play : ICON.pause}</button><button data-act="bxSkip" aria-label="Skip">${ICON.skip}</button>` : `<button class="main" data-act="bxStart" aria-label="Start">${ICON.play}</button>`}</div></div>
-    <div class="card">${opt('rounds', [3, 4, 6, 8, 10, 12], 'Rounds')}${opt('round', [60, 120, 180], 'Round length')}${opt('rest', [30, 45, 60], 'Rest')}${opt('prep', [5, 10, 15], 'Get ready')}${opt('calls', ['On', 'Off'], 'Combo call-outs')}
-    <p class="muted">A bell starts and ends each round, with a clap warning 10 seconds before the end. Numbers: 1 jab, 2 cross, 3 lead hook, 4 rear hook, 5 lead uppercut, 6 rear uppercut.</p></div>`;
+    <div class="card"><div class="srow"><span>Preset</span><div class="chips">${Object.entries(TPRESETS).map(([k, p]) => `<button data-act="tpreset" data-k="${k}" aria-pressed="${(S.box.mode || 'boxing') === k}">${p.label}</button>`).join('')}</div></div>${opt('rounds', [3, 4, 5, 6, 8, 10, 12], 'Rounds')}${opt('round', [60, 120, 180, 300, 360], 'Round length')}${opt('rest', [30, 45, 60], 'Rest')}${opt('prep', [5, 10, 15], 'Get ready')}${opt('calls', ['On', 'Off'], 'Combo call-outs')}
+    <p class="muted">A bell starts and ends each round, with a clap warning 10 seconds before the end.${bjj ? ' Use drilling rounds for techniques and rolling rounds for sparring with a partner.' : ''} Boxing numbers: 1 jab, 2 cross, 3 lead hook, 4 rear hook, 5 lead uppercut, 6 rear uppercut.</p></div>`;
 }
 function bxGo(phase) {
   const b = S.box; BX.phase = phase; BX.left = phase === 'prep' ? b.prep : phase === 'rest' ? b.rest : b.round; BX.end = Date.now() + BX.left * 1000; BX.lastSec = BX.left;
@@ -504,7 +506,7 @@ function bxTick() {
     if (BX.phase !== 'round' && left <= 3 && left > 0) tone(880);
     if (left === 0) {
       if (BX.phase === 'prep') { BX.round = 1; bxGo('round'); return; }
-      if (BX.phase === 'round') { if (BX.round >= S.box.rounds) { bell(4); BX.on = false; BX.phase = 'idle'; BX.combo = 'Workout done!'; keepAwake(false); S.sessions.push({ d: todayKey(), k: 'boxing', min: Math.round(S.box.rounds * (S.box.round + S.box.rest) / 60) }); save(); draw(); return; } bxGo('rest'); return; }
+      if (BX.phase === 'round') { if (BX.round >= S.box.rounds) { bell(4); BX.on = false; BX.phase = 'idle'; BX.combo = 'Workout done!'; keepAwake(false); S.sessions.push({ d: todayKey(), k: S.box.mode === 'drill' || S.box.mode === 'roll' ? 'jiu-jitsu' : 'boxing', min: Math.round(S.box.rounds * (S.box.round + S.box.rest) / 60) }); save(); draw(); return; } bxGo('rest'); return; }
       if (BX.phase === 'rest') { BX.round++; bxGo('round'); return; }
     }
     if (BX.phase === 'round' && S.box.calls === 'On' && Date.now() >= BX.comboAt) { BX.combo = COMBOS[Math.floor(Math.random() * COMBOS.length)]; BX.comboAt = Date.now() + 7000 + Math.random() * 5000; tone(1200, 80, .15); }
@@ -583,8 +585,9 @@ setInterval(() => {
 function vMartial() {
   return topBar() + `<header class="hero"><span class="tag">Martial arts</span><h1 class="sm">Modules</h1><p class="sub">Each module has its own guidelines. More can be added in library.js.</p></header>
     ${MODULES.map(m => `<div class="card"><div class="mod"><span class="ic">${esc(m.name[0])}</span><div><h3 style="margin:0">${esc(m.name)}</h3><span class="${m.status === 'Planned' ? 'muted' : 'ok'}">${esc(m.status)}</span><p>${esc(m.about)}</p></div></div>
+      ${(m.sessions || []).length ? `<ul class="list" style="margin-top:8px">${m.sessions.map(r => { const its = routineItems(r); return `<li><span><b>${esc(r.name)}</b><br><span class="muted" style="font-size:13px">${esc(r.desc)} · ${its.length} moves · ${mins(its)} min</span></span><button class="btn sm" style="flex:none" data-act="modSess" data-m="${esc(m.id)}" data-s="${esc(r.id)}">Start</button></li>`; }).join('')}</ul>` : ''}
       <details ${m.id === 'boxing' ? 'open' : ''}><summary>Guidelines</summary><ol class="ol">${m.guidelines.map(g => `<li>${esc(g)}</li>`).join('')}</ol></details>
-      <div class="frow" style="margin-top:10px">${m.tool === 'timer' ? '<a class="btn sm dark" href="#timer">Round timer</a>' : ''}<button class="btn sm ghost" data-act="modFocus" data-m="${esc(m.id)}">Build a session</button></div></div>`).join('')}`;
+      <div class="frow" style="margin-top:10px">${m.tool === 'timer' ? `<button class="btn sm dark" data-act="modTimer" data-m="${esc(m.id)}">Round timer</button>` : ''}<button class="btn sm ghost" data-act="modFocus" data-m="${esc(m.id)}">Build a session</button></div></div>`).join('')}`;
 }
 
 function vLibrary() {
@@ -1003,6 +1006,9 @@ document.addEventListener('click', ev => {
     case 'cal': { const m = calMonth || todayKey().slice(0, 7), [y, mo] = m.split('-').map(Number), dt = new Date(y, mo - 1 + +d.d, 1); calMonth = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}`; draw(); break; }
     case 'wdel': S.weights = S.weights.filter(w => w.d !== d.d); save(); draw(); break;
     case 'box': S.box[d.k] = isNaN(d.v) ? d.v : +d.v; save(); draw(); break;
+    case 'tpreset': { const p = TPRESETS[d.k]; if (p) { Object.assign(S.box, { rounds: p.rounds, round: p.round, rest: p.rest, calls: p.calls, mode: d.k }); save(); draw(); } break; }
+    case 'modTimer': { const m = MODULES.find(x => x.id === d.m), p = TPRESETS[m && m.preset === 'bjj' ? 'drill' : 'boxing']; if (p && !BX.on) Object.assign(S.box, { rounds: p.rounds, round: p.round, rest: p.rest, calls: p.calls, mode: m && m.preset === 'bjj' ? 'drill' : 'boxing' }); save(); location.hash = 'timer'; break; }
+    case 'modSess': { const m = MODULES.find(x => x.id === d.m), r = m && (m.sessions || []).find(x => x.id === d.s); if (r) startPlayer(routineItems(r), { N: 'focus', kind: 'routine' }); break; }
     case 'bxStart': tone(660, 1, .001); BX = { on: true, phase: 'prep', round: 0, paused: false, combo: 'Get ready', comboAt: 0, lastSec: -1 }; keepAwake(true); bxGo('prep'); break;
     case 'bxPause': if (BX.paused) { BX.end = Date.now() + BX.left * 1000; BX.paused = false; } else BX.paused = true; draw(); break;
     case 'bxStop': BX.on = false; BX.phase = 'idle'; BX.combo = ''; keepAwake(false); draw(); break;
