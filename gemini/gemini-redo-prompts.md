@@ -13,3 +13,21 @@ Optional, if you want them better:
 7. **90-90-hip-switches.jpg** (no. 45). LEFT: sitting in 90/90 with both knees pointing to her right. RIGHT: both knees rotated over to point to her left, the mirror position.
 8. **middle-split.jpg** (no. 4). RIGHT: a full middle split, legs straight out to the sides, hips on the floor, facing the camera.
 9. **wall-handstand-toe-pulls.jpg** (no. 8). LEFT: chest-to-wall handstand with toes touching the wall. RIGHT: toes pulled a few centimetres away from the wall, body straight and balanced.
+
+## Pictures 63–102
+
+Wrong exercise or no visible change:
+10. **landmine-rotation.jpg** (no. 64). One end of a barbell fixed in a corner on the floor, the other end held in both hands at chest height. LEFT: bar end in front of her chest, arms straight. RIGHT: bar end swung down beside her right hip, torso rotated, pivoting on the back foot. No motion lines.
+11. **prone-scorpion-big-circles.jpg** (no. 68). LEFT: lying face down, arms out in a T, legs straight. RIGHT: one leg bent and swung up and over the other leg towards the opposite hand, hips rotated, chest staying down.
+12. **barbell-calf-raise.jpg** (no. 70). LEFT: barbell on her upper back, heels flat. RIGHT: same, risen high onto her toes, heels clearly lifted off the floor.
+13. **bench-press.jpg** (no. 80). Use a BARBELL, not dumbbells. LEFT: lying on a flat bench, barbell held straight above her chest. RIGHT: barbell lowered to touch her lower chest, elbows at 45 degrees.
+14. **forearm-plank-hip-dips.jpg** (no. 86). LEFT: forearm plank, body straight. RIGHT: hips rotated and dipped down to one side towards the floor, still on her forearms.
+15. **straddle-compression-lifts.jpg** (no. 87). LEFT: sitting in a wide straddle, hands on the floor in front of her hips. RIGHT: both straight legs lifted a few centimetres off the floor, hands still in front.
+16. **barbell-glute-bridge.jpg** (no. 94). LEFT: lying on her back, knees bent, a barbell resting across her hip crease, hands holding it. RIGHT: hips driven up into a bridge with the bar still on her hips.
+17. **kneeling-bar-rollout.jpg** (no. 99). Use a loaded BARBELL on the floor, not an ab wheel. LEFT: kneeling, hands on the bar under her shoulders. RIGHT: bar rolled forward, arms straight overhead on the bar, body long and low, hands still on the bar on the floor.
+18. **ankle-dorsiflexion-plantar-flexion-drill.jpg** (no. 102). Show trainers, not bare feet, same zoom as the others. LEFT: sitting with legs straight, toes pulled back towards her. RIGHT: toes pointed away, clearly different.
+
+Different outfit and darker hair (teal crop top instead of the orange tank top). Only redo these if you want everything to match, using the same pose, and start with: "Same woman as before: brown ponytail, ORANGE tank top, dark leggings, grey trainers."
+73 wide-plank (orange crop top), 74 wide-leg-standing-forward-fold, 75 cat-cow, 76 single-leg-dumbbell-rdl, 78 chest-supported-dumbbell-row, 81 barbell-bent-over-row, 82 seated-scapula-depression-to-hip-lift, 93 isometric-neck-holds, 95 dumbbell-z-press, 96 prone-hands-behind-head-thoracic-extension, 97 prone-t-pose-stretch, 98 forearm-plank, 100 low-lunge-with-hamstring-rock, 101 barbell-back-squat.
+
+Tip for the next batches: start each Gemini request with the outfit line above, since it drifted from no. 73 onwards.
