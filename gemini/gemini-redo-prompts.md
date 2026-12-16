@@ -75,3 +75,10 @@ Not used (old picture kept):
 - 191 jefferson-curl: RIGHT: standing on the bench, spine rolled all the way down, head toward knees, dumbbell hanging BELOW the top of the bench beside her toes.
 - 193 pike-scapular-shrugs: RIGHT: same pike, but shoulders pushed strongly away from the floor, upper back domed up, head further out between straight arms; the shoulder movement must be clearly visible vs LEFT.
 - 195 bar-hang-overhead-stretch: RIGHT: hanging fully from the bar, both feet OFF the floor (clear gap under her shoes), body long and relaxed.
+- 205 back-of-hand-wrist-rocks-and: both panels: on all fours with the BACKS of her hands on the floor (palms up, fingers pointing toward her knees); RIGHT: rocking her weight forward over the hands.
+- 214 prone-heel-clicks: she must lie FACE DOWN (on her stomach), forehead on hands, legs lifted slightly and apart (LEFT) then heels clicked together (RIGHT).
+- 215 quadruped-fire-hydrant: RIGHT: bent knee lifted OUT TO THE SIDE to hip height (view from behind or front so the sideways lift is clear), not kicked back.
+- 220 kneeling-toe-sit-toes-tucked-sit: RIGHT: sitting back on her heels with toes tucked under (soles vertical), torso upright, hands on thighs.
+- 227 tabletop-figure-4: LEFT: on all fours, one ankle crossed behind the other knee (figure-4 shape). RIGHT: hips sitting back toward heels keeping the figure-4.
+- 229 standing-hip-control-over-and-back: LEFT: knee lifted in front at hip height. RIGHT: same knee swung open out to the side and back (hip opened like stepping over a hurdle); panels must differ.
+- Batch 203-232 note: the woman drifts curvier with curlier hair; ask ChatGPT to keep her slim athletic build and straighter ponytail as in earlier pictures.
