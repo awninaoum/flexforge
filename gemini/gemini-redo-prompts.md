@@ -71,3 +71,5 @@ Not used (old picture kept):
 - 175 standing-foot-on-chair-hip-opener: RIGHT panel: raised knee clearly falls open outward to her side, hip rotated out, foot still on chair; must look different from LEFT.
 - 177 bench-supported-lateral-hip-opener: LEFT: kneeling side-on to the bench, raised leg resting SIDEWAYS along the bench (shin across it). RIGHT: hips shifted far away from the bench, deep stretch on inner hip.
 - 180 side-press-ups: both panels: hips and legs angled clearly off to her left side (body in a curve, not straight); RIGHT: chest pressed up on straight arms with hips still shifted.
+- 184 barbell-good-morning: RIGHT: knees only slightly soft, hips pushed far back, torso tilted forward almost parallel to the floor, back flat and straight, bar resting on upper back (not a squat, not rounded).
+- 191 jefferson-curl: RIGHT: standing on the bench, spine rolled all the way down, head toward knees, dumbbell hanging BELOW the top of the bench beside her toes.
