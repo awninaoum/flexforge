@@ -66,3 +66,8 @@ Better, but still not right (new version used, prompt still open):
 - no. 29 plate-overhead-90-90: now seated, but the legs aren't in 90/90 and there's no change between the halves. Ask for "front shin across in front, back shin out to the side behind her, both knees bent 90 degrees; RIGHT: torso turned and leaning over the front shin".
 Not used (old picture kept):
 - no. 28 toe-spreading-toe-yoga: she's sitting in mid-air with no chair, and the toes don't show any change. Ask for a CLOSE-UP of the bare feet only.
+
+## ChatGPT batch 172-182 (redo lines)
+- 175 standing-foot-on-chair-hip-opener: RIGHT panel: raised knee clearly falls open outward to her side, hip rotated out, foot still on chair; must look different from LEFT.
+- 177 bench-supported-lateral-hip-opener: LEFT: kneeling side-on to the bench, raised leg resting SIDEWAYS along the bench (shin across it). RIGHT: hips shifted far away from the bench, deep stretch on inner hip.
+- 180 side-press-ups: both panels: hips and legs angled clearly off to her left side (body in a curve, not straight); RIGHT: chest pressed up on straight arms with hips still shifted.
