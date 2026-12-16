@@ -73,3 +73,5 @@ Not used (old picture kept):
 - 180 side-press-ups: both panels: hips and legs angled clearly off to her left side (body in a curve, not straight); RIGHT: chest pressed up on straight arms with hips still shifted.
 - 184 barbell-good-morning: RIGHT: knees only slightly soft, hips pushed far back, torso tilted forward almost parallel to the floor, back flat and straight, bar resting on upper back (not a squat, not rounded).
 - 191 jefferson-curl: RIGHT: standing on the bench, spine rolled all the way down, head toward knees, dumbbell hanging BELOW the top of the bench beside her toes.
+- 193 pike-scapular-shrugs: RIGHT: same pike, but shoulders pushed strongly away from the floor, upper back domed up, head further out between straight arms; the shoulder movement must be clearly visible vs LEFT.
+- 195 bar-hang-overhead-stretch: RIGHT: hanging fully from the bar, both feet OFF the floor (clear gap under her shoes), body long and relaxed.
