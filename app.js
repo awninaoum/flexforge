@@ -645,9 +645,35 @@ function sheetEx(id, ctx) {
     <form id="logForm" class="frow" style="margin-top:10px"><input name="v" type="number" inputmode="numeric" min="1" max="3600" required placeholder="${f === 's' ? 'Seconds held' : 'Reps done'}" aria-label="Value"><button class="btn sm" style="flex:none">Log a set</button></form>
     ${L.length ? `<ul class="list">${L.map(l => `<li><span>${nice(l.d)}</span><b>${l.r ? l.r + ' reps' : l.s + 's'}${l.kg ? ' · ' + l.kg + ' kg' : ''}</b></li>`).join('')}</ul>` : ''}
     ${alts.length ? `<label class="field"><span>Swap for another ${esc(e.cat)} exercise</span><select id="swapSel"><option value="">Choose…</option>${alts.map(a => `<option value="${a.id}">${esc(a.name)} (level ${a.level})</option>`).join('')}</select></label>` : ''}
+    ${vidOf(id) ? `<div class="srow"><span>Video</span><button class="btn sm" style="display:inline-flex" data-act="video" data-id="${id}">▶ Watch how</button></div>` : ''}
     ${typeof POSES !== 'undefined' && POSES[id] ? `<div class="srow"><span>Gemini picture prompts</span><div class="chips"><button data-act="copyPrompt" data-id="${id}" data-w="0">Copy start prompt</button><button data-act="copyPrompt" data-id="${id}" data-w="1">Copy end prompt</button></div></div>` : ''}
     <div class="frow" style="margin-top:12px"><button class="btn sm ghost" data-act="toFocus" data-id="${id}">${S.focus.ex.includes(id) ? 'In focus list' : 'Add to focus'}</button><button class="btn sm dark" data-act="close">Close</button></div>`);
 }
+
+/* ---------- in-app video (optional, from VIDEOS in library.js) ---------- */
+const vidOf = id => { const v = typeof VIDEOS !== 'undefined' && VIDEOS[id]; if (!v) return null; const [url, st, en] = Array.isArray(v) ? v : [v, 0, 0]; return url ? { url, st: +st || 0, en: +en || 0 } : null; };
+let vidTimer = 0;
+function vidEmbed(v) {
+  const yt = v.url.match(/(?:shorts\/|youtu\.be\/|[?&]v=|embed\/)([\w-]{11})/);
+  if (yt) return { src: `https://www.youtube-nocookie.com/embed/${yt[1]}?playsinline=1&autoplay=1&rel=0&modestbranding=1${v.st ? '&start=' + v.st : ''}${v.en ? '&end=' + v.en : ''}`, fb: false };
+  if (/facebook\.com|fb\.watch/.test(v.url)) return { src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(v.url)}&show_text=false&autoplay=true&mute=false${v.st ? '&t=' + v.st : ''}`, fb: true };
+  return null;
+}
+function openVideo(id) {
+  const v = vidOf(id), e = BY[id]; if (!v) return;
+  if (P && !P.paused && P.phase !== 'ready') { P.paused = true; if (typeof pDraw === 'function') pDraw(); }
+  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+  const em = vidEmbed(v), box = $('vid');
+  const play = () => {
+    clearTimeout(vidTimer);
+    $('vidFrame').innerHTML = em ? `<iframe src="${esc(em.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(e.name)} video"></iframe>` : `<p class="muted" style="padding:24px;text-align:center">This video can't play inside the app.</p>`;
+    if (em && em.fb && v.en > v.st) vidTimer = setTimeout(() => { $('vidFrame').innerHTML = `<div class="vidend"><button class="btn sm" data-vact="replay">↻ Replay clip</button></div>`; }, (v.en - v.st) * 1000 + 1500);
+  };
+  box.innerHTML = `<div class="vidcard"><div class="vidtop"><b>${esc(e.name)}</b><button class="btn sm dark" data-vact="close" aria-label="Close video">Close</button></div><div id="vidFrame" class="vidframe"></div><div class="vidfoot muted">${v.st || v.en ? `Clip ${fmtT(v.st)}–${v.en ? fmtT(v.en) : 'end'} · ` : ''}<a href="${esc(v.url)}" target="_blank" rel="noopener">Open original</a></div></div>`;
+  box.classList.add('open'); play();
+  box.onclick = ev => { const b = ev.target.closest('[data-vact]'); if (ev.target === box || (b && b.dataset.vact === 'close')) closeVideo(); else if (b && b.dataset.vact === 'replay') play(); };
+}
+function closeVideo() { clearTimeout(vidTimer); const box = $('vid'); box.classList.remove('open'); box.innerHTML = ''; }
 
 /* ---------- player ---------- */
 let P = null;
@@ -752,7 +778,7 @@ function pDraw() {
     : `<button data-act="pprev" aria-label="Previous">${ICON.prev}</button>${isReps ? '<button class="main txt" data-act="pdone">DONE</button>' : `<button class="main" data-act="ppause" aria-label="${P.paused ? 'Resume' : 'Pause'}">${P.paused ? ICON.play : ICON.pause}</button>`}<button data-act="pskip" aria-label="Skip">${ICON.skip}</button>`;
   el.className = 'player open ' + P.phase;
   el.innerHTML = `<div class="pbar">${P.Q.map((_, i) => `<i class="${i < P.i ? 'd' : ''}"></i>`).join('')}</div>
-    <div class="ptop"><button data-act="pclose" aria-label="Close">${ICON.close}</button><span>${P.i + 1} / ${P.Q.length} <button data-act="psay" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">How to</button></span><button data-act="pmute" aria-label="Sound">${S.sound === 'On' ? ICON.snd : ICON.mute}</button></div>
+    <div class="ptop"><button data-act="pclose" aria-label="Close">${ICON.close}</button><span>${P.i + 1} / ${P.Q.length} <button data-act="psay" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">How to</button>${vidOf(P.Q[P.i].it.id) ? `<button data-act="pvid" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">▶ Video</button>` : ''}</span><button data-act="pmute" aria-label="Sound">${S.sound === 'On' ? ICON.snd : ICON.mute}</button></div>
     ${pic(e.id, 'stage')}<div class="plabel">${label}</div><div class="pname">${esc(e.name)}</div>
     <div class="pmeta">${q.side ? q.side + ' side · ' : ''}Set ${q.set} of ${q.it.sets}${q.it.type !== 'reps' ? ' · hold ' + fmtT(q.it.hold) + (q.it.hold < 60 ? 's' : '') : ' · ' + q.it.reps + ' reps'}</div>
     <div class="pbig" id="pbig">${big}</div>
@@ -765,6 +791,7 @@ $('player').addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || !P) return;
   const a = b.dataset.act;
   if (a === 'pclose') pClose();
+  else if (a === 'pvid') openVideo(P.Q[P.i].it.id);
   else if (a === 'prate') { rateEx(P.rate, b.dataset.v); P.rate = null; pDraw(); }
   else if (a === 'peffort') { P.effort = +b.dataset.v; rateEffort(P.effort); pDraw(); }
   else if (a === 'ppause') { if (P.paused) { P.end = Date.now() + P.left * 1000; P.paused = false; } else P.paused = true; pDraw(); }
@@ -921,6 +948,7 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || b.closest('#player')) return;
   const a = b.dataset.act, d = b.dataset;
   switch (a) {
+    case 'video': openVideo(d.id); break;
     case 'sess': viewSess = d.s; S.sess = d.s; save(); draw(); break;
     case 'day': { const n = Math.max(1, +d.n); location.hash = n === todayN() ? 'today' : 'day-' + n; if (route === 'today') { viewN = n === todayN() ? null : n; } break; }
     case 'tick': {

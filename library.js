@@ -668,3 +668,48 @@ const ROUTINES = [
    The app picks `count` moves from each list, changing every day. */
 const WARMUP = { count: 4, hold: 30, ex: ['jumping-jacks', 'arm-circles', 'cat-cow', 'standing-hip-cars-knee-circles', 'worlds-greatest-stretch', 'squat-to-stand', 'caterpillar-inchworm', 'wrist-circles', 'bear-to-plank-shoulder-circles'] };
 const COOLDOWN = { count: 3, hold: 30, ex: ['childs-pose', 'supine-knee-drop-twist', 'supine-figure-4-stretch', 'standing-forward-bend', 'puppy-pose', 'cobra-upward-dog', 'butterfly-stretch'] };
+
+/* Optional "Watch how" video for complex exercises. It plays INSIDE the app in a pop-up (YouTube or Facebook player).
+   Format: 'exercise-id': ['video link', start second, end second]
+   Start/end trim the clip to the part that shows this exercise; 0, 0 = play the whole video.
+   More matches from the WhatsApp catalog are in tools/videos-all.txt. Add, change or delete lines freely. */
+const VIDEOS = {
+  'muscle-up': ['https://www.facebook.com/reel/2068959603737308', 0, 0],
+  'german-hang': ['https://www.facebook.com/reel/2068959603737308', 0, 0],
+  'dragon-flag-negatives': ['https://www.youtube.com/shorts/IRlXnf16VJM', 0, 0],
+  'pistol-squat': ['https://www.facebook.com/reel/2068959603737308', 0, 0],
+  'archer-squat': ['https://www.facebook.com/reel/641684531732959', 0, 0],
+  'bridge-wheel': ['https://www.facebook.com/reel/4542109912781728', 0, 0],
+  'handstand': ['https://www.facebook.com/reel/1957512508233434', 0, 0],
+  'press-to-handstand': ['https://www.facebook.com/reel/1957512508233434', 0, 0],
+  'floor-straddle-press-ups-toward-handstand': ['https://www.facebook.com/reel/1957512508233434', 0, 0],
+  'pike-to-handstand': ['https://www.facebook.com/reel/3312256148964052', 0, 0],
+  '90-degree-hold-progression-levels-1': ['https://www.facebook.com/reel/1025815476645199', 0, 0],
+  'tuck-planche': ['https://www.facebook.com/reel/2068959603737308', 0, 0],
+  'tuck-front-lever': ['https://www.facebook.com/reel/2068959603737308', 0, 0],
+  'tuck-back-lever': ['https://www.facebook.com/reel/2068959603737308', 0, 0],
+  'frog-stand': ['https://www.facebook.com/reel/2068959603737308', 0, 0],
+  'single-leg-crow': ['https://www.youtube.com/shorts/lesqJ6zIvOw', 0, 0],
+  'crow-to-tripod-headstand-press': ['https://www.youtube.com/shorts/lesqJ6zIvOw', 0, 0],
+  'balance-hinge-to-crow-transition': ['https://www.facebook.com/reel/3951301961676683', 0, 0],
+  'parallette-l-sit': ['https://www.facebook.com/reel/878841405279001', 0, 0],
+  'straight-bar-dips': ['https://www.facebook.com/reel/2279779186095713', 0, 0],
+  'towel-hang-towel-pull-ups': ['https://www.facebook.com/reel/2780695388965907', 0, 0],
+  'barbell-back-squat': ['https://www.youtube.com/shorts/tdSey_Enhd4', 0, 0],
+  'barbell-deadlift': ['https://www.youtube.com/shorts/qHOjn0OeLM0', 0, 0],
+  'barbell-good-morning': ['https://www.youtube.com/shorts/qHOjn0OeLM0', 0, 0],
+  'barbell-hip-thrust': ['https://www.youtube.com/shorts/tdSey_Enhd4', 0, 0],
+  'barbell-overhead-press': ['https://www.youtube.com/shorts/_TjTPun0pqs', 0, 0],
+  'barbell-bent-over-row': ['https://www.youtube.com/shorts/ZbNwOgbcY2k', 0, 0],
+  'romanian-deadlift': ['https://www.youtube.com/shorts/_TjTPun0pqs', 0, 0],
+  'pancake-good-morning': ['https://www.facebook.com/reel/1127234839785669', 0, 0],
+  'copenhagen-plank': ['https://www.facebook.com/reel/1127234839785669', 0, 0],
+  'reverse-nordic-curl': ['https://www.youtube.com/shorts/aVoLSBNU64k', 0, 0],
+  'atg-split-squat': ['https://www.youtube.com/shorts/aVoLSBNU64k', 0, 0],
+  'cossack-squat': ['https://www.facebook.com/reel/940960155355633', 0, 0],
+  '90-90-hip-switches': ['https://www.facebook.com/reel/1011215901359804', 0, 0],
+  'lizard-to-frog-transition': ['https://www.facebook.com/reel/1171879201666607', 0, 0],
+  'sciatic-nerve-floss': ['https://www.facebook.com/reel/1457677416381138', 0, 0],
+  'pancake-push-up-wide-stance-press': ['https://www.facebook.com/reel/392259173689676', 0, 0],
+  'lunge-to-half-split': ['https://www.facebook.com/reel/940960155355633', 0, 0]
+};
