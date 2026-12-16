@@ -732,5 +732,14 @@ const VIDEOS = {
   '90-90-hip-switches': ['https://www.facebook.com/reel/1011215901359804', 0, 12],
   'sciatic-nerve-floss': ['https://www.facebook.com/reel/1457677416381138', 39, 57],
   'pancake-push-up-wide-stance-press': ['https://www.facebook.com/reel/392259173689676', 60, 66],
-  'lunge-to-half-split': ['https://www.facebook.com/reel/940960155355633', 109, 124]
+  'lunge-to-half-split': ['https://www.facebook.com/reel/940960155355633', 109, 124],
+  'back-breakfall': ['https://www.youtube.com/watch?v=VzWrcsaoXCQ', 5, 0],
+  'side-breakfall': ['https://www.youtube.com/watch?v=C67Koc_0cI0', 5, 0],
+  'backward-shoulder-roll': ['https://www.youtube.com/watch?v=RqvNYwSAWrY', 5, 0],
+  'forward-shoulder-roll': ['https://www.youtube.com/watch?v=VQhg9B9fd3U', 0, 9],
+  'granby-roll': ['https://www.youtube.com/watch?v=jCLOBTQtRTI', 2, 13],
+  'technical-stand-up': ['https://www.youtube.com/watch?v=YAFqZsIV9ns', 0, 23],
+  'sit-out': ['https://www.youtube.com/watch?v=3QAXh2jO25A', 1, 0],
+  'hip-heist': ['https://www.youtube.com/watch?v=M16fxjnyYiE', 4, 23],
+  'shrimping-hip-escape': ['https://www.youtube.com/watch?v=o0efZ6eaWyo', 5, 0]
 };
