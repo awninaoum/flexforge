@@ -31,3 +31,9 @@ Different outfit and darker hair (teal crop top instead of the orange tank top).
 73 wide-plank (orange crop top), 74 wide-leg-standing-forward-fold, 75 cat-cow, 76 single-leg-dumbbell-rdl, 78 chest-supported-dumbbell-row, 81 barbell-bent-over-row, 82 seated-scapula-depression-to-hip-lift, 93 isometric-neck-holds, 95 dumbbell-z-press, 96 prone-hands-behind-head-thoracic-extension, 97 prone-t-pose-stretch, 98 forearm-plank, 100 low-lunge-with-hamstring-rock, 101 barbell-back-squat.
 
 Tip for the next batches: start each Gemini request with the outfit line above, since it drifted from no. 73 onwards.
+
+## Pictures 103–116
+
+The outfit is back to the orange tank top. Good.
+19. **seated-pike-compressions.jpg** (no. 112). LEFT: sitting tall, legs straight together, hands on the floor beside her knees. RIGHT: both STRAIGHT legs lifted a few centimetres off the floor (knees not bent), hands pressing down.
+20. **dumbbell-standing-calf-raise.jpg** (no. 114). LEFT: standing holding dumbbells, heels flat. RIGHT: same, risen high onto her toes, heels clearly off the floor.
