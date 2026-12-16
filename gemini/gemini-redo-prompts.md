@@ -88,3 +88,8 @@ Not used (old picture kept):
 - 253 tip-toe-calf-raise-hold: RIGHT heels barely lift. RIGHT: standing on the balls of both feet, heels clearly high off the floor.
 - 256 prone-y-w-raises: RIGHT is not a W. RIGHT: face down, elbows bent and pulled down beside the ribs, forearms and hands lifted off the floor forming a W, chest slightly lifted.
 - 257–262 (prone-t-raises, prone-reverse-snow-angels, prone-y-raise-lower-trap-lift, prone-towel-pull-downs, prone-arm-sweep-with-book, prone-single-arm-sweep): art style changed to a realistic brunette with a red-orange top. Redo in the same flat cartoon style, auburn ponytail, bright orange tank top as the rest of the set.
+
+## ChatGPT batch 263–282 (2026-12-16)
+- Whole batch (263–282) is in the new realistic brunette style, like 257–262. If you want one look across the app, redo them in the flat cartoon style with the auburn ponytail and bright orange tank top.
+- 265 wall-supported-shoulder-external-rotation-stretch: both panels look the same. RIGHT: same forearm on the wall, chest and feet clearly turned away from the wall, front of the shoulder visibly stretched.
+- 266 wall-slides-serratus-wall-press: uses palms, not forearms. LEFT: forearms flat on the wall at chest height; RIGHT: forearms slid up into a Y overhead.
