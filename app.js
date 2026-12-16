@@ -288,7 +288,7 @@ function readiness(ph) {
 const FIG = '<svg viewBox="0 0 64 64"><g class="b"><circle cx="32" cy="12" r="6"/><path d="M32 18v20M32 24l-12 8M32 24l12 8M32 38l-9 16M32 38l9 16"/></g></svg>';
 function pic(id, cls = '') {
   const e = BY[id], n = esc(e ? e.img : id);
-  return `<div class="pic ${cls}" data-img="${n}"><div class="ph">${FIG}<i>image soon</i></div><img class="s" src="images/${n}-start.jpg" alt="" loading="lazy"><img class="e" src="images/${n}-end.jpg" alt="${esc(e ? e.name : '')}" loading="lazy"></div>`;
+  return `<div class="pic ${cls}" data-img="${n}"><div class="ph">${FIG}<i>image soon</i></div><img class="s" src="images/${n}-start.jpg" alt="" loading="lazy"><img class="e" src="images/${n}-end.jpg" alt="${esc(e ? e.name : '')}" loading="lazy">${(cls === 'hero' || cls === 'stage') && vidOf(id) ? `<button class="picvid" data-act="video" data-id="${esc(id)}">▶ Watch video</button>` : ''}</div>`;
 }
 document.addEventListener('load', ev => { const t = ev.target; if (t.tagName === 'IMG' && t.classList.contains('s')) t.parentNode.classList.add('has'); }, true);
 document.addEventListener('error', ev => {
@@ -823,7 +823,7 @@ $('player').addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || !P) return;
   const a = b.dataset.act;
   if (a === 'pclose') pClose();
-  else if (a === 'pvid') openVideo(P.Q[P.i].it.id);
+  else if (a === 'pvid' || a === 'video') openVideo(b.dataset.id || P.Q[P.i].it.id);
   else if (a === 'prate') { rateEx(P.rate, b.dataset.v); P.rate = null; pDraw(); }
   else if (a === 'peffort') { P.effort = +b.dataset.v; rateEffort(P.effort); pDraw(); }
   else if (a === 'ppause') { if (P.paused) { P.end = Date.now() + P.left * 1000; P.paused = false; } else P.paused = true; pDraw(); }
