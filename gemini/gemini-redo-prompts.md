@@ -57,3 +57,12 @@ The outfit is back to the orange tank top. Good.
 
 33. **short-foot-standing-arch-lift.jpg** (no. 168). Close view of her bare feet, standing. LEFT: feet relaxed flat. RIGHT: toes and heel stay flat on the floor while the arch lifts up (foot shortens). She is NOT on her toes.
 34. **seated-dumbbell-tibialis-raise.jpg** (no. 170). LEFT: sitting on the end of a bench, knees bent 90 degrees, heels on the floor, a dumbbell held between her feet, toes down. RIGHT: same, heels stay on the floor and the toes and dumbbell lift up towards her shins.
+
+## Status of redone pictures (checked 16 Dec, 18:56)
+
+Replaced in the app: butterfly-stretch, copenhagen-plank (now a proper forearm Copenhagen plank), dumbbell-thruster, lateral-raise, prone-frog-quad-stretch-with-knee, standing-pike-fold, kneeling-shin-foot-stretch (no. 27: fixed).
+Better, but still not right (new version used, prompt still open):
+- no. 1 deep-squat-hold: the blue strip is gone, but she is still only at a parallel squat. Ask for "hips clearly BELOW the knees, ass-to-grass deep squat".
+- no. 29 plate-overhead-90-90: now seated, but the legs aren't in 90/90 and there's no change between the halves. Ask for "front shin across in front, back shin out to the side behind her, both knees bent 90 degrees; RIGHT: torso turned and leaning over the front shin".
+Not used (old picture kept):
+- no. 28 toe-spreading-toe-yoga: she's sitting in mid-air with no chair, and the toes don't show any change. Ask for a CLOSE-UP of the bare feet only.
