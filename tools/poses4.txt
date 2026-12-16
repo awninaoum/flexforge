@@ -1,0 +1,42 @@
+dumbbell-bulgarian-split-squat|standing tall in front of a bench, back foot resting on the bench behind her, a dumbbell in each hand|lowered into a deep split squat, front thigh parallel to the floor, back knee near the floor, dumbbells hanging by her sides
+dumbbell-step-up|standing in front of a bench with one foot on it, a dumbbell in each hand|standing tall on top of the bench on one leg, other knee lifted, dumbbells by her sides
+dumbbell-reverse-lunge|standing tall holding a dumbbell in each hand|stepped back into a reverse lunge, both knees bent 90 degrees, dumbbells by her sides
+barbell-front-squat|standing tall with a barbell resting on the front of her shoulders, elbows high|in a deep front squat, chest up, elbows high, barbell on her shoulders
+dumbbell-sumo-squat|standing with feet wide and toes out, holding one dumbbell vertically between her legs|in a deep sumo squat, dumbbell lowered between her feet, chest up
+dumbbell-romanian-deadlift|standing tall holding dumbbells in front of her thighs|hinged forward with a flat back, dumbbells just below the knees, slight knee bend
+single-leg-dumbbell-rdl|standing on one leg holding a dumbbell in the opposite hand|hinged forward on one leg, other leg extended straight back, dumbbell near the floor
+barbell-glute-bridge|lying on her back, knees bent, barbell resting across her hips|hips lifted into a bridge with the barbell across her hips
+dumbbell-hip-thrust-on-bench|upper back on the edge of a bench, hips low, a dumbbell resting on her hips|hips thrust up level with knees and shoulders, dumbbell on her hips
+single-leg-hip-thrust-on-bench|upper back on a bench, one foot on the floor, other leg lifted, hips low|hips thrust up on one leg, lifted leg in line
+dumbbell-floor-press|lying on the floor, knees bent, dumbbells pressed straight up above her chest|dumbbells lowered until her upper arms touch the floor, elbows at 45 degrees
+dumbbell-bench-press|lying on a flat bench, dumbbells pressed up above her chest|dumbbells lowered to the sides of her chest, elbows bent
+incline-dumbbell-press|lying on an inclined bench, dumbbells pressed above her upper chest|dumbbells lowered beside her upper chest
+close-grip-bench-press|lying on a bench, barbell pressed up with hands shoulder-width|barbell lowered to her lower chest, elbows tucked
+dumbbell-fly|lying on a bench, dumbbells together above her chest, arms slightly bent|arms opened wide to the sides, dumbbells at chest level, slight elbow bend
+dumbbell-overhead-triceps-extension|sitting tall, one dumbbell held overhead with both hands, arms straight|dumbbell lowered behind her head, elbows pointing up
+dumbbell-skull-crusher|lying on a bench, dumbbells held straight above her chest|elbows bent, dumbbells lowered beside her head, upper arms still
+barbell-push-press|standing with a barbell on the front of her shoulders, knees slightly bent in a dip|driving up, barbell pressed overhead with arms locked, legs straight
+dumbbell-z-press|sitting on the floor with legs straight, dumbbells at shoulder height|dumbbells pressed straight overhead, sitting tall
+landmine-press|standing in a split stance, holding the end of a barbell wedged in a corner at shoulder height|end of the barbell pressed up and forward, arm straight
+chest-supported-dumbbell-row|lying face down on an inclined bench, dumbbells hanging straight down|dumbbells rowed up to her ribs, elbows bent back, shoulder blades squeezed
+dumbbell-renegade-row|in a high plank holding dumbbells on the floor|in the plank, one dumbbell rowed up to her ribs, hips square
+dumbbell-pullover|lying across a bench, one dumbbell held with both hands above her chest|dumbbell lowered behind her head with nearly straight arms
+dumbbell-shrug|standing holding heavy dumbbells by her sides, shoulders relaxed|shoulders lifted straight up towards her ears
+dumbbell-biceps-curl|standing holding dumbbells by her sides, palms forward|dumbbells curled up to her shoulders, elbows by her sides
+hammer-curl|standing holding dumbbells by her sides, palms facing in|dumbbells curled up with palms facing in
+barbell-curl|standing holding a barbell at her thighs, palms forward|barbell curled up to her shoulders
+dumbbell-side-bend|standing tall holding a dumbbell in one hand|bending sideways towards the dumbbell, other hand behind her head
+dumbbell-suitcase-carry|standing tall holding one heavy dumbbell at her side|walking forward mid-stride, staying upright with the dumbbell on one side
+landmine-rotation|standing holding the end of a barbell wedged in a corner, arms straight overhead|barbell swung down in an arc beside one hip, torso rotated
+dumbbell-swing|hinged forward, one dumbbell held with both hands between her legs|hips snapped forward, standing tall, dumbbell swung to chest height
+dumbbell-thruster|in a deep squat with dumbbells at her shoulders|standing tall, dumbbells pressed overhead
+dumbbell-snatch|in a squat position, one dumbbell on the floor between her feet|standing tall, dumbbell punched straight overhead in one hand
+barbell-hang-power-clean|standing with a barbell hanging at mid-thigh, slight forward lean|barbell caught on the front of her shoulders in a quarter squat, elbows high
+dumbbell-jump-squat|in a half squat holding light dumbbells by her sides|in mid-air after a jump, dumbbells by her sides
+heavy-rdl-isometric-hold|standing tall holding a barbell at her thighs|hinged forward holding the barbell at mid-shin, flat back, holding
+dumbbell-split-squat-hold|standing in a split stance holding dumbbells|holding a split squat with both knees at 90 degrees, dumbbells by her sides
+barbell-calf-raise|standing tall with a barbell on her upper back, heels down|raised high onto her toes with the barbell
+jefferson-curl|standing tall on a bench holding a light dumbbell at her thighs|spine rolled down vertebra by vertebra, dumbbell lowered below the bench edge
+weighted-pancake-good-morning|standing with legs very wide, holding a dumbbell at her chest|hinged forward with a flat back between her wide legs
+weighted-cossack-squat|standing wide holding a dumbbell at her chest|deep squat over one leg, other leg straight to the side with toes up, dumbbell at chest
+bench-nordic-curl|kneeling upright on a pad with her ankles hooked under a bench|lowered forward slowly as one straight line, hands ready to catch
