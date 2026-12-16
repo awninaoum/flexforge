@@ -82,3 +82,9 @@ Not used (old picture kept):
 - 227 tabletop-figure-4: LEFT: on all fours, one ankle crossed behind the other knee (figure-4 shape). RIGHT: hips sitting back toward heels keeping the figure-4.
 - 229 standing-hip-control-over-and-back: LEFT: knee lifted in front at hip height. RIGHT: same knee swung open out to the side and back (hip opened like stepping over a hurdle); panels must differ.
 - Batch 203-232 note: the woman drifts curvier with curlier hair; ask ChatGPT to keep her slim athletic build and straighter ponytail as in earlier pictures.
+
+## ChatGPT batch 233–262 (2026-12-16)
+- 252 seated-straddle-isometric-holds: both panels are the same. RIGHT: in the wide straddle, hands on the floor, legs visibly pressing down into the floor (small effort lines under the legs), torso tall.
+- 253 tip-toe-calf-raise-hold: RIGHT heels barely lift. RIGHT: standing on the balls of both feet, heels clearly high off the floor.
+- 256 prone-y-w-raises: RIGHT is not a W. RIGHT: face down, elbows bent and pulled down beside the ribs, forearms and hands lifted off the floor forming a W, chest slightly lifted.
+- 257–262 (prone-t-raises, prone-reverse-snow-angels, prone-y-raise-lower-trap-lift, prone-towel-pull-downs, prone-arm-sweep-with-book, prone-single-arm-sweep): art style changed to a realistic brunette with a red-orange top. Redo in the same flat cartoon style, auburn ponytail, bright orange tank top as the rest of the set.
