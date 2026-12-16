@@ -621,7 +621,7 @@ function sheetSettings() {
     <div class="srow"><span>Get-ready countdown</span>${ch('ready', [3, 5, 10, 15], v => v + 's')}</div>
     <div class="srow"><span>Beeps</span>${ch('sound', ['On', 'Off'])}</div>
     <div class="srow"><span>Voice: how-to, 3-2-1, "halfway"</span>${ch('voice', ['On', 'Off'])}</div>
-    <div class="srow"><span>Voice speed</span><div class="chips">${[[0.7, 'Slow'], [0.85, 'Normal'], [1, 'Fast']].map(([v, t]) => `<button data-act="vrate" data-v="${v}" aria-pressed="${(S.vrate || 0.85) == v}">${t}</button>`).join('')}</div></div>
+    <div class="srow"><span>Voice speed</span><div class="chips">${[[0.7, 'Slow'], [0.85, 'Normal'], [1, 'Fast']].map(([v, t]) => `<button data-act="vrate" data-v="${v}" aria-pressed="${(S.vrate || 0.85) == v}">${t}</button>`).join('')}<button class="btn sm ghost" style="display:inline-flex" data-act="vtest">▶ Test voice</button></div></div>
     <div class="srow"><span>Warm-up and cool-down (PM and merged)</span>${ch('warmup', ['On', 'Off'])}</div>
     <div class="srow"><span>Level</span>${ch('level', Object.keys(LVL))}</div>
     <div class="srow"><span>Overall intensity (from your effort ratings)</span><span><b>${Math.round((S.dayAdj || 1) * 100)}%</b>${S.dayAdj !== 1 ? ' <button class="btn sm ghost" style="display:inline-flex" data-act="dayAdjReset">Reset</button>' : ''}</span></div>
@@ -666,6 +666,7 @@ function describe(q, full) {
   const p = typeof POSES !== 'undefined' && POSES[it.id];
   return `${e.name}. ${it.sets > 1 ? it.sets + ' sets of ' : ''}${target}${it.side ? ' each side' : ''}${kg ? ', ' + kg + ' kilos' : ''}${side}.` + (p ? ` Start: ${p[0]}. Then: ${p[1]}.`.replace(/\bher\b/g, 'your').replace(/\bshe is /g, 'you are ') : '');
 }
+function vSample() { const id = BY['goblet-squat'] ? 'goblet-squat' : EX[0].id; const it = dose(BY[id], dayInfo(todayN()).ph); say(describe({ it, set: 1, side: '' }, true) + ' Three, two, one. Halfway.'); }
 function pSpeak() {
   if (!P || !P.Q[P.i]) return;
   const q = P.Q[P.i], first = !P.told[q.ii];
@@ -961,7 +962,8 @@ document.addEventListener('click', ev => {
     case 'routine': { const r = ROUTINES.find(x => x.id === d.r); if (r) startPlayer(routineItems(r), { N: 'focus', kind: 'routine' }); break; }
     case 'phKind': phKind = d.k; phA = phB = null; draw(); break;
     case 'phDel': if (b.dataset.sure) phDel(d.id); else { b.dataset.sure = 1; b.textContent = 'Tap again'; } break;
-    case 'vrate': S.vrate = +d.v; save(); sheetSettings(); say('This is the voice speed.'); break;
+    case 'vrate': S.vrate = +d.v; save(); sheetSettings(); vSample(); break;
+    case 'vtest': if (S.sound !== 'On' || S.voice !== 'On') toast('Turn Beeps and Voice on to hear it.'); vSample(); break;
     case 'chartM': chartM = d.k; draw(); break;
     case 'imgCheck': imgCheck(); break;
     case 'equip': { const i = S.equip.indexOf(d.v); i < 0 ? S.equip.push(d.v) : S.equip.splice(i, 1); save(); draw(); break; }
