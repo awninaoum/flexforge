@@ -169,3 +169,8 @@ Still wrong (old picture kept): 175 hip opener (knee doesn't fall open), 177 lat
 ## Status after style-pass zip (2026-12-17)
 - 46 checked, 38 swapped in (now orange outfit, white background).
 - Kept old (new one was wrong): prone-reverse-snow-angels (body flips between panels), standing-scapular-retraction-w-squeeze (added dumbbells), handstand-push-up (legs off wall), pancake-push-up-wide-stance-press (no push-up), kneeling-bodyweight-triceps-extension-on-low (bar floating), wide-leg-standing-forward-fold (stance not wide), seated-scapula-depression-to-hip-lift (end is face-down plank), low-lunge-with-hamstring-rock (no rock back).
+
+## Status after round-2 zip (2026-12-17)
+- 33 checked, 18 swapped in.
+- Still wrong, kept old (15): deep-squat-hold (not deep), single-leg-calf-raise (heel not raised), wall-handstand-toe-pulls (no change), pseudo-planche-lean (no forward lean), wrist-push-ups, wrist-push-up-progression, back-of-hand-wrist-rocks-and (hands not visible), childs-pose-walkouts (hands not walked), calf-raises-on-step (feet off the step), side-press-ups (not a side press), jefferson-curl (flat back, no curl), pike-scapular-shrugs (panels face opposite ways), german-hang (end is standing), seated-wrist-curls (end is a biceps curl), tabletop-figure-4 (no figure-4).
+- Together with the 8 from the style pass, 23 pictures are still not right. Round-3 prompt: notebooklm/notebooklm-round3-23.txt
