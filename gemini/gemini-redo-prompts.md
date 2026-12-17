@@ -132,3 +132,5 @@ Not used (old picture kept):
 - 481 bridge-and-roll-upa: RIGHT looks like a tabletop. RIGHT: on her back, hips bridged high and rolling over one shoulder, looking over that shoulder.
 - 485 forward-shoulder-roll: RIGHT looks like a crunch. RIGHT: mid-roll diagonally across her back from one shoulder to the opposite hip, legs tucked.
 - 489 sprawl: RIGHT is a plank. RIGHT: hips dropped to the floor, legs thrown straight back and wide, chest up, hands on the floor.
+
+- 339 russian-twist (ChatGPT): END doesn't show a twist, she just leans and touches the floor. Redo: seated V-position, feet lifted off the floor, torso clearly rotated to one side with both hands together beside the hip.
