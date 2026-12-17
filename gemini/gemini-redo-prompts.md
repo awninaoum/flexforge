@@ -134,3 +134,16 @@ Not used (old picture kept):
 - 489 sprawl: RIGHT is a plank. RIGHT: hips dropped to the floor, legs thrown straight back and wide, chest up, hands on the floor.
 
 - 339 russian-twist (ChatGPT): END doesn't show a twist, she just leans and touches the floor. Redo: seated V-position, feet lifted off the floor, torso clearly rotated to one side with both hands together beside the hip.
+
+## 350-399 (NotebookLM zip; 399 replaces the ChatGPT one)
+- 352 dragon-flag-negatives: START/END wrong. Lying on bench, holding bench behind head, body straight up like a candle (START), lowered slowly to a straight line just above the bench (END).
+- 358 side-lying-clamshell, 360 pigeon-glute-glide, 365 archer-squat: one panel has a grey background, redo on plain white.
+- 361 hip-thrust: she sits in a reclined chair. Redo: upper back on side of a flat bench, feet on floor, hips low (START), hips lifted to a straight line knees-to-shoulders (END).
+- 369 half-kneeling-adductor-weight-shift: the two poses are stacked top/bottom; redo as side-by-side panels.
+- 370 adductor-rock-backs, 371 bench-supported-tabletop-adductor-stretch: START and END almost identical; END should show hips rocked back toward the heel.
+- 378 leg-press: no sled/footplate. Add the leg press platform; START knees bent, END legs extended.
+- 395 tip-toe-squat-hold: END should be a deep squat with heels lifted high, hands forward.
+- 396 seated-banded-knee-extension: remove the START/END text labels.
+- 397 seated-banded-knee-out-abduction: END should show knees pushed clearly apart against the band.
+- 398 knee-over-toe-ankle-lunge: START/END almost identical; END should show the front knee driven far past the toes.
+- 399 banded-foot-inversion: START/END almost identical; END should show the foot turned inward against the band.
