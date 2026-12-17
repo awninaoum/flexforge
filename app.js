@@ -545,6 +545,38 @@ function bxTick() {
 }
 setInterval(bxTick, 200);
 
+const PUSH_NAMES = ['Excellent', 'Good', 'Above average', 'Average', 'Below average', 'Needs work'];
+const ageNow = () => S.born ? new Date().getFullYear() - S.born - (new Date().getMonth() < (S.bornM || 1) - 1 ? 1 : 0) : null;
+function rateVal(k, v) {
+  if (v === null || v === undefined) return null;
+  if (k === 'push') {
+    const a = ageNow(), t = typeof NORMS !== 'undefined' && S.sex && a ? (NORMS.push[S.sex] || {}) : null;
+    const band = t ? Object.keys(t).map(Number).filter(b => a >= b).sort((x, y) => y - x)[0] : undefined;
+    if (band === undefined) return { name: null, src: S.sex && a ? 'no norms loaded for your age group' : 'add your age and sex to compare' };
+    const L = t[band], i = L.findIndex(x => v >= x);
+    return { name: PUSH_NAMES[i < 0 ? 5 : i], src: `ACSM norms, ${S.sex === 'f' ? 'women' : 'men'} ${band}${band >= 60 ? '+' : '–' + (band + 9)}`, good: i >= 0 && i <= 3 };
+  }
+  const g = NORMS.guides[k]; if (!g) return null;
+  const i = g.lim.findIndex(x => v >= x);
+  return { name: g.names[i < 0 ? g.names.length - 1 : i], src: g.src, good: i >= 0 && i <= 2 };
+}
+function compareCard() {
+  const C = S.checkins;
+  const c = C[C.length - 1] || {}, p = C.length > 1 ? C[C.length - 2] : null, p2 = C.length > 2 ? C[C.length - 3] : null;
+  const rows = [['push', 'Push-ups', 'reps'], ['hang', 'Dead hang', 's'], ['plank', 'Forearm plank', 's'], ['wall', 'Wall sit', 's']].filter(([k]) => c[k] !== null && c[k] !== undefined).map(([k, label, u]) => {
+    const r = rateVal(k, c[k]), pv = p && p[k], ch = pv ? Math.round((c[k] - pv) / pv * 100) : null;
+    const flat2 = p2 && p2[k] && pv && c[k] <= pv * 1.02 && pv <= p2[k] * 1.02;
+    const trend = ch === null ? '' : ch >= 5 ? `<span class="ok">+${ch}% since last check-in</span>` : ch <= -5 ? `<span class="warn">${ch}% since last check-in</span>` : `<span>about the same as last time</span>`;
+    return `<li style="display:block"><div style="display:flex;justify-content:space-between"><span>${label}: <b>${c[k]} ${u}</b></span><b>${r && r.name ? r.name : '–'}</b></div><p class="muted" style="margin:2px 0 0">${r ? esc(r.src) : ''}${trend ? ' · ' + trend : ''}${flat2 ? ' · flat for 2 check-ins: sleep and rest well, or rate exercises "Too hard" so they ease off' : ''}</p></li>`;
+  }).join('');
+  const prof = S.sex && S.born ? `${S.sex === 'm' ? 'Male' : 'Female'}, ${ageNow()}` : 'Not set';
+  return `<div class="card"><h3>How you compare</h3>${rows ? `<ul class="list">${rows}</ul>` : '<p class="muted">Save your first check-in below to see how you compare.</p>'}
+    <p class="muted">Early on, most beginners get noticeably better between check-ins. Steady gains matter more than the rating. Profile: ${prof}.</p>
+    <details style="margin-top:8px"><summary class="muted">Age and sex for comparisons</summary><div class="frow" style="margin-top:8px">
+    <select id="profSex" aria-label="Sex"><option value="">Sex</option><option value="m"${S.sex === 'm' ? ' selected' : ''}>Male</option><option value="f"${S.sex === 'f' ? ' selected' : ''}>Female</option></select>
+    <input id="profBorn" type="number" inputmode="numeric" min="1920" max="2015" placeholder="Birth year" value="${S.born || ''}" aria-label="Birth year">
+    <input id="profBornM" type="number" inputmode="numeric" min="1" max="12" placeholder="Month" value="${S.bornM || ''}" aria-label="Birth month"></div></details></div>`;
+}
 function vCheckin() {
   const c = lastCheckin() || {};
   const test = (f, label, unit, hold, hint) => `<div class="card"><div class="frow"><div><b>${label}</b><p class="muted">${hint}</p></div></div>
@@ -553,6 +585,7 @@ function vCheckin() {
   const lv = Object.keys(AREA_NAME).map(a => { const L = a === 'flex' ? flexLevelFor() : checkLevel(a); return `<li><span>${AREA_NAME[a]}</span><b>${L ? LEVEL_NAME[L] : '<span class="muted">not tested</span>'}</b></li>`; }).join('');
   return topBar() + `<header class="hero"><span class="tag">Check-in test</span><h1 class="sm">Find your level</h1><p class="sub">Every 2 weeks, test yourself once. Your results set the level of exercises for each body area. ${lastCheckin() ? 'Last check-in ' + nice(lastCheckin().d) + '.' : ''}</p></header>
     <div class="card"><h3>Your levels now</h3><ul class="list">${lv}</ul><p class="muted">Overall intensity from effort ratings: ${Math.round((S.dayAdj || 1) * 100)}% · ${Object.values(S.adapt).filter(a => a.step || a.to).length} exercises adjusted from your feedback.</p></div>
+    ${compareCard()}
     <form id="ciForm">
     ${test('push', 'Max push-ups', 'reps', false, 'Full push-ups with good form, no rest. Use knee push-ups if you cannot do one, and enter 0.')}
     ${test('hang', 'Dead hang', 'seconds', true, 'Hang from a bar with straight arms as long as you can. Skip if you have no bar.')}
@@ -1080,6 +1113,9 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', ev => {
   const t = ev.target;
   if (t.id === 'startDate' && t.value) { S.start = t.value; S.amOff = 0; S.rollK = todayKey(); save(); toast(`Day 1 is ${nice(S.start)}.`); }
+  if (t.id === 'profSex') { S.sex = t.value; save(); draw(); }
+  if (t.id === 'profBorn' && t.value) { S.born = +t.value; save(); draw(); }
+  if (t.id === 'profBornM' && t.value) { S.bornM = +t.value; save(); draw(); }
   if (t.id === 'remAm' && t.value) { S.rem.am = t.value; save(); draw(); }
   if (t.id === 'remPm' && t.value) { S.rem.pm = t.value; save(); draw(); }
   if (t.id === 'swapSel' && t.value && exCtx) {

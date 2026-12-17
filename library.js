@@ -749,3 +749,16 @@ const VIDEOS = {
   'hip-heist': ['https://www.youtube.com/watch?v=M16fxjnyYiE', 4, 23],
   'shrimping-hip-escape': ['https://www.youtube.com/watch?v=o0efZ6eaWyo', 5, 0]
 };
+
+/* Comparison with published norms (check-in card "How you compare").
+   Push-ups: ACSM-based norms (topendsports.com/testing/tests/push-up.htm), lower limits for
+   Excellent, Good, Above average, Average, Below average; under the last = Needs work. Only age groups filled in are used.
+   Hang, plank, wall sit: no reliable age norms exist, so these are general guides (marked as such in the app). */
+const NORMS = {
+  push: { m: { 50: [31, 25, 18, 13, 9], 60: [30, 24, 17, 11, 6] } },
+  guides: {
+    hang:  { lim: [120, 90, 60, 15], names: ['Advanced', 'Very good', 'Intermediate', 'Beginner', 'Getting started'], src: 'general hang-time guide' },
+    plank: { lim: [120, 90, 60, 30], names: ['Excellent', 'Very good', 'Good', 'Fair', 'Needs work'], src: 'general guide (adult plank studies are mostly on young people)' },
+    wall:  { lim: [90, 60, 30, 15], names: ['Excellent', 'Good', 'Average', 'Below average', 'Needs work'], src: 'general guide for the two-leg wall sit' }
+  }
+};
