@@ -123,3 +123,12 @@ Not used (old picture kept):
 - 442 tuck-back-lever: RIGHT faces up like the front lever. RIGHT: tucked, hanging from the bar with her back horizontal and chest facing the floor, arms behind her.
 - 449 pistons: RIGHT shows sprinting. RIGHT: from the bear position, hands and feet all briefly off the floor, rebounding.
 - 463 single-leg-hip-thrust-on-bench: both panels the same and "START"/"END" text added. LEFT: hips low near the floor; RIGHT: hips thrust up level with the bench. No text.
+
+## ChatGPT 313–332 (2026-12-17)
+- 331 plank-cross-body-knee-to-elbow: same picture as 329 (forearm plank). LEFT: high plank on straight arms. RIGHT: high plank, one knee pulled across under the body towards the opposite elbow.
+
+## NotebookLM 479–492 Jiu-jitsu (2026-12-17)
+- 479 shrimping-hip-escape: RIGHT is a sit-up. RIGHT: turned onto her side on the mat, hips pushed far back away from her hands, bottom leg straight, top foot planted, body in a C shape.
+- 481 bridge-and-roll-upa: RIGHT looks like a tabletop. RIGHT: on her back, hips bridged high and rolling over one shoulder, looking over that shoulder.
+- 485 forward-shoulder-roll: RIGHT looks like a crunch. RIGHT: mid-roll diagonally across her back from one shoulder to the opposite hip, legs tucked.
+- 489 sprawl: RIGHT is a plank. RIGHT: hips dropped to the floor, legs thrown straight back and wide, chest up, hands on the floor.
