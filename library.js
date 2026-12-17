@@ -705,6 +705,7 @@ const COOLDOWN = { count: 3, hold: 30, ex: ['childs-pose', 'supine-knee-drop-twi
 /* Animated loops made by us (e.g. Veo), shown in place of the two pictures on the exercise screen */
 const LOOPS = {
   'goblet-squat': 'videos/goblet-squat.mp4',
+  'dumbbell-snatch': 'videos/dumbbell-snatch.mp4',
 };
 
 const VIDEOS = {
