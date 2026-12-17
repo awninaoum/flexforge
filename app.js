@@ -73,7 +73,7 @@ const KEY = 'flexforge.v1';
 const DEF = { v: 2, start: todayKey(), sess: 'pm', rest: 20, ready: 5, sound: 'On', voice: 'On', level: 'Beginner', weight: 65, equip: ['dumbbell', 'barbell', 'box or bench'], equipV: 2, load: {},
   done: {}, sessions: [], logs: [], swaps: {}, goals: {}, custom: [], depth: [], weights: [], tests: {},
   focus: { muscles: [], ex: [], min: 20, mode: 'muscles' }, adapt: {}, dayAdj: 1, efforts: [], effortMark: 0, checkins: [], rem: { on: false, am: '07:00', pm: '18:00', fired: {} },
-  box: { rounds: 3, round: 120, rest: 60, prep: 10, calls: 'On' }, warmup: 'On', photos: [], vrate: 0.85 };
+  box: { rounds: 3, round: 120, rest: 60, prep: 10, calls: 'On' }, warmup: 'On', photos: [], vrate: 0.85, amOff: 0, rollK: '', carry: {} };
 let S = structuredClone(DEF), storageOK = true;
 try {
   const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -108,6 +108,29 @@ const keepAwake = async on => { try { if (on && !wake && navigator.wakeLock) wak
 const LVL = { Beginner: 1, Intermediate: 1.15, Advanced: 1.3 };
 const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
+/* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
+   PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
+const amN = N => Math.max(1, N + (S.amOff || 0));
+const sessN = (N, sess) => sess === 'am' ? amN(N) : N;
+function partDone(N, sess) {
+  const d = S.done[N] || {};
+  if (d['!' + sess]) return true;
+  const L = planFor(N, sess);
+  return L.every(it => d[sess + ':' + it.id]);
+}
+function markParts(pairs) { pairs.forEach(([N, sess]) => { if (N === 'focus' || (sess !== 'am' && sess !== 'pm')) return; if (partDone(N, sess)) { S.done[N] = S.done[N] || {}; S.done[N]['!' + sess] = true; } }); }
+function rollover() {
+  const t = todayKey();
+  if (!S.rollK || S.rollK >= t || S.rollK < S.start) { if (S.rollK !== t) { S.rollK = t; save(); } return; }
+  const pN = Math.max(1, daysBetween(S.start, S.rollK) + 1), aN = amN(pN);
+  const pmOK = partDone(pN, 'pm'), amOK = partDone(aN, 'am');
+  const gap = daysBetween(S.rollK, t);
+  const newP = pN + (pmOK ? 1 : 0), newA = aN + (amOK ? 1 : 0);
+  S.start = addDays(t, -(newP - 1));
+  S.amOff = newA - newP;
+  S.carry = { am: !amOK, pm: !pmOK, d: t };
+  S.rollK = t; save();
+}
 function dayInfo(N) {
   const week = Math.ceil(N / 7), w = Math.min(week, 16);
   const ph = PHASES.find(p => w >= p.weeks[0] && w <= p.weeks[1]) || PHASES[PHASES.length - 1];
@@ -225,9 +248,9 @@ function planFor(N, sess) {
       const it = dose(BY[st.ex], ph); it.goal = g.name; out.push(it);
     });
   }
-  return out.map(it => (it.sess = sess, it));
+  return out.map(it => (it.sess = sess, it.N = N, it));
 }
-const itemsFor = (N, sess) => sess === 'all' ? planFor(N, 'am').concat(planFor(N, 'pm')) : planFor(N, sess);
+const itemsFor = (N, sess) => sess === 'all' ? planFor(amN(N), 'am').concat(planFor(N, 'pm')) : planFor(sessN(N, sess), sess);
 const quick = (id, hold, sess) => { const e = BY[id]; return { id, type: e.type, side: e.side, sets: 1, reps: e.type === 'reps' ? Math.min(e.reps || 8, 10) : 0, hold: e.type === 'reps' ? 0 : hold, step: 0, sess }; };
 function wrapFor(N, sess) {
   const none = { pre: [], post: [] };
@@ -307,9 +330,9 @@ function topBar(title) {
   <div class="topr"><div class="pill" title="Day streak">${ICON.flame}<span>${streak()}</span></div><a class="ib" href="#more" aria-label="More">${ICON.more}</a></div></div>`;
 }
 const exRow = (it, i, ctx) => {
-  const e = BY[it.id], done = !!((S.done[ctx.N] || {})[it.sess + ':' + it.id]);
-  return `<li><button class="open" data-act="ex" data-id="${e.id}" data-i="${i}" data-sess="${it.sess}">${pic(e.id)}<div class="info"><b>${esc(e.name)}</b><span class="a">${amt(it)}</span><em>${it.goal ? 'Goal: ' + esc(it.goal) : esc(e.cat)}${it.step > 0 ? ' · adjusted up' : it.step < 0 ? ' · adjusted down' : ''}</em></div></button>
-  ${ctx.N === 'focus' ? '' : `<button class="chk" data-act="tick" data-id="${e.id}" data-sess="${it.sess}" aria-pressed="${done}" aria-label="Mark ${esc(e.name)} done"><span>${ICON.check}</span></button>`}</li>`;
+  const e = BY[it.id], dN = ctx.N === 'focus' ? 'focus' : (it.N || ctx.N), done = !!((S.done[dN] || {})[it.sess + ':' + it.id]);
+  return `<li><button class="open" data-act="ex" data-id="${e.id}" data-i="${i}" data-sess="${it.sess}" data-n="${it.N || ''}">${pic(e.id)}<div class="info"><b>${esc(e.name)}</b><span class="a">${amt(it)}</span><em>${it.goal ? 'Goal: ' + esc(it.goal) : esc(e.cat)}${it.step > 0 ? ' · adjusted up' : it.step < 0 ? ' · adjusted down' : ''}</em></div></button>
+  ${ctx.N === 'focus' ? '' : `<button class="chk" data-act="tick" data-id="${e.id}" data-sess="${it.sess}" data-n="${dN}" aria-pressed="${done}" aria-label="Mark ${esc(e.name)} done"><span>${ICON.check}</span></button>`}</li>`;
 };
 
 function vToday() {
@@ -323,8 +346,9 @@ function vToday() {
   }).join('');
   const recovery = !di.tpl.pm.length;
   const items = itemsFor(N, sess), W = wrapFor(N, sess), all = W.pre.concat(items, W.post);
-  const doneMap = S.done[N] || {};
-  const n = items.filter(it => doneMap[it.sess + ':' + it.id]).length;
+  const n = items.filter(it => (S.done[it.N] || {})[it.sess + ':' + it.id]).length;
+  const amDay = amN(N), car = S.carry && S.carry.d === todayKey() ? S.carry : {};
+  const catchUp = isToday ? [car.pm && (sess !== 'am') ? 'Strength' : '', car.am && (sess !== 'pm') ? 'Stretching' : ''].filter(Boolean) : [];
   const wrapPart = (L, t) => L.length ? `<div class="part">${t} · ${mins(L)} min · automatic</div><ul class="ex">${L.map((it, i) => exRow(it, i, { N: 'focus' })).join('')}</ul>` : '';
   const list0 = sess === 'all'
     ? `<div class="part">AM · Mobility + splits</div><ul class="ex">${items.filter(i => i.sess === 'am').map((it, i) => exRow(it, i, { N })).join('')}</ul>` +
@@ -335,8 +359,9 @@ function vToday() {
   $('go').hidden = !items.length;
   return topBar() + `<header class="hero"><span class="tag">Phase ${di.ph.n} · ${esc(di.ph.name)} · Week ${Math.min(di.week, 16)} of 16</span>
     <div class="dnav"><h1>Day ${N}</h1><button data-act="day" data-n="${Math.max(1, N - 1)}" aria-label="Previous day">${ICON.left}</button><button data-act="day" data-n="${N + 1}" aria-label="Next day">${ICON.right}</button></div>
-    <p class="sub">${esc(di.tpl.title)} · ${isToday ? 'Today' : nice(di.date)}${N > TOTAL ? ' · programme finished, repeating Phase 4' : ''}</p>
+    <p class="sub">${esc(di.tpl.title)}${amDay !== N && sess !== 'pm' ? ` · Stretching from Day ${amDay} (${esc(dayInfo(amDay).tpl.title)})` : ''} · ${isToday ? 'Today' : nice(di.date)}${N > TOTAL ? ' · programme finished, repeating Phase 4' : ''}</p>
     <div class="week">${strip}</div></header>
+    ${catchUp.length ? `<div class="banner">${catchUp.join(' and ')} carried over: finish ${catchUp.length > 1 ? 'them' : 'it'} to move on to the next day.</div>` : ''}
     ${!isToday ? `<div class="banner">Viewing ${nice(di.date)}<button data-act="day" data-n="${todayN()}">Back to today</button></div>` : ''}
     ${isToday && daysSince((lastCheckin() || {}).d) >= 14 ? `<a class="row" href="#checkin" style="text-decoration:none;color:inherit"><span class="ic">${ICON.target}</span><div><b>${lastCheckin() ? 'Check-in test due' : 'Take your first check-in test'}</b><span>4 quick tests set your level for each body area</span></div>${ICON.chev}</a>` : ''}
     ${isToday && daysSince((S.depth[S.depth.length - 1] || {}).d) >= 7 ? `<a class="row" href="#progress" style="text-decoration:none;color:inherit"><span class="ic">${ICON.ruler}</span><div><b>Log your split depth</b><span>Weekly measurement that sets your stretch holds</span></div>${ICON.chev}</a>` : ''}
@@ -356,7 +381,7 @@ function vPlan() {
   const ph = dayInfo((wk - 1) * 7 + 1).ph;
   const grid = Array.from({ length: 16 }, (_, i) => { const w = i + 1, p = dayInfo(i * 7 + 1).ph.n; return `<button class="p${p}${w === Math.min(cur.week, 16) ? ' now' : ''}" data-act="pweek" data-w="${w}" aria-pressed="${w === wk}" aria-label="Week ${w}">${w}</button>`; }).join('');
   const days = Array.from({ length: 7 }, (_, i) => {
-    const N = (wk - 1) * 7 + i + 1, di = dayInfo(N), ss = dayDone(di.date), am = planFor(N, 'am'), pm = planFor(N, 'pm');
+    const N = (wk - 1) * 7 + i + 1, di = dayInfo(N), ss = dayDone(di.date), am = planFor(amN(N), 'am'), pm = planFor(N, 'pm');
     const done = ss.length ? `<span class="ok">${ss.map(s => s.k.toUpperCase()).join(' + ')} done</span>` : N === todayN() ? '<span class="warn">Today</span>' : '';
     return `<button class="row" data-act="day" data-n="${N}"><span class="ic"><b style="font-size:14px">${N}</b></span><div><b>${esc(di.tpl.title)}</b><span>${nice(di.date)} · AM ${am.length} · PM ${pm.length ? pm.length : 'rest'} · ${mins(am.concat(pm))} min</span></div>${done}${ICON.chev}</button>`;
   }).join('');
@@ -776,7 +801,7 @@ function pFinish() {
   P.phase = 'fin'; keepAwake(false); bell(2);
   const items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []), full = items.filter((it, ii) => (P.done[ii] || 0) >= it.sets * (it.side ? 2 : 1));
   const m = P.meta;
-  if (m.N !== 'focus') { S.done[m.N] = S.done[m.N] || {}; full.forEach(it => S.done[m.N][it.sess + ':' + it.id] = true); }
+  if (m.N !== 'focus') { full.forEach(it => { const n = it.N || m.N; S.done[n] = S.done[n] || {}; S.done[n][it.sess + ':' + it.id] = true; }); markParts(items.filter(it => it.N).map(it => [it.N, it.sess])); }
   const minutes = Math.max(1, Math.round((Date.now() - P.t0) / 60000));
   P.counted = full.length >= Math.ceil(items.length / 2);
   if (P.counted) S.sessions.push({ d: todayKey(), k: m.kind, N: m.N, min: minutes, kcal: kcal(full), n: full.length });
@@ -785,7 +810,7 @@ function pFinish() {
 function pClose() {
   if (P && P.phase !== 'fin') {
     const m = P.meta, items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []);
-    if (m.N !== 'focus') { S.done[m.N] = S.done[m.N] || {}; items.forEach((it, ii) => { if ((P.done[ii] || 0) >= it.sets * (it.side ? 2 : 1)) S.done[m.N][it.sess + ':' + it.id] = true; }); }
+    if (m.N !== 'focus') { items.forEach((it, ii) => { if ((P.done[ii] || 0) >= it.sets * (it.side ? 2 : 1)) { const n = it.N || m.N; S.done[n] = S.done[n] || {}; S.done[n][it.sess + ':' + it.id] = true; } }); markParts(items.filter(it => it.N).map(it => [it.N, it.sess])); }
     save();
   }
   P = null; keepAwake(false); $('player').classList.remove('open'); draw();
@@ -954,6 +979,7 @@ function buildFocus() {
 /* ---------- draw & routing ---------- */
 const VIEWS = { checkin: vCheckin, today: vToday, plan: vPlan, focus: vFocus, goals: vGoals, progress: vProgress, more: vMore, timer: vTimer, weight: vWeight, reminders: vReminders, martial: vMartial, library: vLibrary, setup: vSetup, routines: vRoutines, photos: vPhotos };
 function draw() {
+  rollover();
   $('go').hidden = true;
   app.innerHTML = (VIEWS[route] || vToday)();
   const tab = ['today', 'plan', 'focus', 'goals', 'progress'].includes(route) ? route : '';
@@ -984,12 +1010,12 @@ document.addEventListener('click', ev => {
     case 'sess': viewSess = d.s; S.sess = d.s; save(); draw(); break;
     case 'day': { const n = Math.max(1, +d.n); location.hash = n === todayN() ? 'today' : 'day-' + n; if (route === 'today') { viewN = n === todayN() ? null : n; } break; }
     case 'tick': {
-      const N = route === 'focus' ? 'focus' : viewN || todayN(), k = d.sess + ':' + d.id;
+      const N = route === 'focus' ? 'focus' : (d.n ? +d.n : sessN(viewN || todayN(), d.sess)), k = d.sess + ':' + d.id;
       if (N === 'focus') break;
-      S.done[N] = S.done[N] || {}; S.done[N][k] = !S.done[N][k]; save(); draw(); break;
+      S.done[N] = S.done[N] || {}; S.done[N][k] = !S.done[N][k]; if (!S.done[N][k]) delete S.done[N]['!' + d.sess]; markParts([[N, d.sess]]); save(); draw(); break;
     }
     case 'ex': {
-      const N = viewN || todayN();
+      const N = d.n ? +d.n : sessN(viewN || todayN(), d.sess);
       sheetEx(d.id, route === 'today' && d.sess && d.sess !== 'warm' && d.sess !== 'cool' ? { N, sess: d.sess, i: +d.i } : null); break;
     }
     case 'settings': sheetSettings(); break;
@@ -1053,7 +1079,7 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', ev => {
   const t = ev.target;
-  if (t.id === 'startDate' && t.value) { S.start = t.value; save(); toast(`Day 1 is ${nice(S.start)}.`); }
+  if (t.id === 'startDate' && t.value) { S.start = t.value; S.amOff = 0; S.rollK = todayKey(); save(); toast(`Day 1 is ${nice(S.start)}.`); }
   if (t.id === 'remAm' && t.value) { S.rem.am = t.value; save(); draw(); }
   if (t.id === 'remPm' && t.value) { S.rem.pm = t.value; save(); draw(); }
   if (t.id === 'swapSel' && t.value && exCtx) {
