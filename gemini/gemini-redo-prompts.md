@@ -147,3 +147,11 @@ Not used (old picture kept):
 - 397 seated-banded-knee-out-abduction: END should show knees pushed clearly apart against the band.
 - 398 knee-over-toe-ankle-lunge: START/END almost identical; END should show the front knee driven far past the toes.
 - 399 banded-foot-inversion: START/END almost identical; END should show the foot turned inward against the band.
+
+## Status of NotebookLM redo 350-492 (checked 17 Dec, 12:25)
+Replaced in the app (23): 352, 358, 360, 361, 365, 369, 370, 371, 378, 395, 396, 397, 398, 404, 408, 413, 442, 449, 463, 479, 481, 485, 489.
+Not used (old picture kept):
+- 399 banded-foot-inversion: new END shows a bent knee, not an inversion. Ask for a CLOSE-UP of the lower legs: band around the forefoot, RIGHT: sole of that foot turned inward toward the other foot, leg straight.
+Still open (new version used):
+- 358 side-lying-clamshell: right half still on a grey background.
+- 481 bridge-and-roll-upa: RIGHT is a plain bridge on a grey background. Ask for hips bridged and the body rolling over one shoulder.
