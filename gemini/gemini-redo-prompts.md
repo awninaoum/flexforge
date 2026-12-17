@@ -112,3 +112,14 @@ Not used (old picture kept):
 - 404 seated-90-90-hip-rotation-with: black outfit, and the two panels show unrelated poses. Redo both panels from the list.
 - 408 figure-4-rotations: RIGHT shows her lying flat. RIGHT: on her back, ankle crossed over the opposite knee (figure 4), both knees rotated to one side.
 - 413 rear-foot-elevated-hip-flexor-lift: black outfit and a different face. Redo in the same outfit as the rest.
+
+## ChatGPT 303–312 and 399 (2026-12-17)
+- 303 extension-lift-offs: RIGHT shows sitting back. LEFT: on all fours, backs of the hands on the floor. RIGHT: same, hands lifted just off the floor.
+- 305 quadruped-fist-to-palm-rolls: barely changes. RIGHT: on all fours with both hands open and flat on the floor.
+- 312 seated-wrist-curls: RIGHT is a biceps curl. RIGHT: forearm still resting on the thigh, only the wrist curled up lifting the dumbbell.
+- 399 banded-foot-inversion: both panels identical. RIGHT: the banded foot clearly turned inward (sole facing the other foot) against the band.
+
+## NotebookLM 420–478 (2026-12-17)
+- 442 tuck-back-lever: RIGHT faces up like the front lever. RIGHT: tucked, hanging from the bar with her back horizontal and chest facing the floor, arms behind her.
+- 449 pistons: RIGHT shows sprinting. RIGHT: from the bear position, hands and feet all briefly off the floor, rebounding.
+- 463 single-leg-hip-thrust-on-bench: both panels the same and "START"/"END" text added. LEFT: hips low near the floor; RIGHT: hips thrust up level with the bench. No text.
