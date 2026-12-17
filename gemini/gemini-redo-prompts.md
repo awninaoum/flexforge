@@ -155,3 +155,8 @@ Not used (old picture kept):
 Still open (new version used):
 - 358 side-lying-clamshell: right half still on a grey background.
 - 481 bridge-and-roll-upa: RIGHT is a plain bridge on a grey background. Ask for hips bridged and the body rolling over one shoulder.
+
+## Status of NotebookLM redo 1-34 (checked 17 Dec, 12:30)
+Replaced in the app (17): 5 bulgarian split squat, 8 middle split, 10 landmine rotation, 13 bench press (barbell), 14 forearm plank hip dips, 15 straddle compression lifts, 16 barbell glute bridge, 18 ankle drill, 19 seated pike compressions, 23 plank reach, 24 side-lying bent-knee raise, 26 low squat heel raise, 28 toe yoga, 29 plate overhead 90-90, 30 parallel bar dips, 33 short foot, 34 tibialis raise.
+Still wrong (old picture kept, prompt still open): 1 deep squat (still only parallel), 2 hollow body (still a V-sit), 3 single-leg calf raise (not on the step edge), 4 90-90 back leg lift (shows a kneeling lunge), 6 shrug (no visible shrug), 7 90-90 hip switches (shows kneeling lunges), 9 wall handstand toe pulls (grey background, no change), 11 prone scorpion (leg not swung over), 12 barbell calf raise (heels not lifted), 17 kneeling bar rollout (bar held up in the air), 20 dumbbell calf raise (grey panel, heels barely up), 21 pseudo planche lean (no lean), 22 wrist push-ups (adds dumbbells, palms down), 25 child's pose walkouts (hands not walked to the side), 31 wrist extensor stretch (palms still down), 32 calf raises on step (heels not below/above the step).
+Kept the earlier fixed 27 kneeling shin-foot stretch (new one shows her lying back with knees bent).
