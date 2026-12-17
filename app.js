@@ -288,7 +288,7 @@ function readiness(ph) {
 const FIG = '<svg viewBox="0 0 64 64"><g class="b"><circle cx="32" cy="12" r="6"/><path d="M32 18v20M32 24l-12 8M32 24l12 8M32 38l-9 16M32 38l9 16"/></g></svg>';
 function pic(id, cls = '') {
   const e = BY[id], n = esc(e ? e.img : id);
-  return `<div class="pic ${cls}" data-img="${n}"><div class="ph">${FIG}<i>image soon</i></div><img class="s" src="images/${n}-start.jpg" alt="" loading="lazy"><img class="e" src="images/${n}-end.jpg" alt="${esc(e ? e.name : '')}" loading="lazy">${(cls === 'hero' || cls === 'stage') && vidOf(id) ? `<button class="picvid" data-act="video" data-id="${esc(id)}">▶ Watch video</button>` : ''}</div>`;
+  return `<div class="pic ${cls}" data-img="${n}"><div class="ph">${FIG}<i>image soon</i></div><img class="s" src="images/${n}-start.jpg" alt="" loading="lazy"><img class="e" src="images/${n}-end.jpg" alt="${esc(e ? e.name : '')}" loading="lazy">${(cls === 'hero' || cls === 'stage') && typeof LOOPS !== 'undefined' && LOOPS[id] ? `<video class="loop" src="${esc(LOOPS[id])}" autoplay muted loop playsinline preload="auto" aria-label="${esc(e ? e.name : '')} animation"></video>` : ''}${(cls === 'hero' || cls === 'stage') && vidOf(id) ? `<button class="picvid" data-act="video" data-id="${esc(id)}">▶ Watch video</button>` : ''}</div>`;
 }
 document.addEventListener('load', ev => { const t = ev.target; if (t.tagName === 'IMG' && t.classList.contains('s')) t.parentNode.classList.add('has'); }, true);
 document.addEventListener('error', ev => {

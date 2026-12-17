@@ -702,6 +702,11 @@ const COOLDOWN = { count: 3, hold: 30, ex: ['childs-pose', 'supine-knee-drop-twi
    Format: 'exercise-id': ['video link', start second, end second]
    Start/end trim the clip to the part that shows this exercise; 0, 0 = play the whole video.
    More matches from the WhatsApp catalog are in tools/videos-all.txt. Add, change or delete lines freely. */
+/* Animated loops made by us (e.g. Veo), shown in place of the two pictures on the exercise screen */
+const LOOPS = {
+  'goblet-squat': 'videos/goblet-squat.mp4',
+};
+
 const VIDEOS = {
   'handstand': ['https://www.facebook.com/reel/2068959603737308', 64.5, 67.3],
   'frog-stand': ['https://www.facebook.com/reel/2068959603737308', 11.3, 14.8],
