@@ -98,3 +98,11 @@ Not used (old picture kept):
 - Same realistic brunette style as 257–282 (see style note above).
 - 290 straight-bar-dips: shows a handstand on the bar, which is wrong. LEFT: upright, supported on straight arms above a single horizontal bar, bar at her hips, legs hanging below the bar. RIGHT: elbows bent, leaning forward, bar at her chest, legs still below.
 - 292 muscle-up: RIGHT bar is shorter than LEFT and she floats. Keep the same tall pull-up bar in both panels; RIGHT: torso above the bar on straight arms, bar at hip level, legs hanging below.
+
+## ChatGPT batch 293–302 (2026-12-17)
+- 295 german-hang: RIGHT shows her upside down with feet up at the bar. RIGHT should be: legs passed down through her arms, hips below the bar, body hanging behind her hands, arms stretched straight behind her (shoulders fully extended), feet pointing at the floor.
+- 296 isometric-strap-towel-pull: shows hanging from towels on a bar. LEFT: standing on the middle of a towel on the floor, holding both ends, knees slightly bent. RIGHT: same, pulling up hard on the towel with elbows bent, upper back tight. No bar.
+- 297 wrist-push-up-progression: both panels identical. RIGHT: on all fours, hands turned so she is resting on the backs of her wrists (knuckles towards knees).
+- 299 kneeling-wrist-rocks-forward-back: barely changes. RIGHT: shoulders clearly rocked forward well past the wrists.
+- 300 fingers-to-index-side-rocks: RIGHT shows sitting back, not a side rock. RIGHT: on all fours, fingers turned out, hips and shoulders shifted clearly to one side over the hands.
+- 302 external-finger-lifts: shows sitting back. LEFT: on all fours, palms flat. RIGHT: on all fours, all ten fingers lifted off the floor while palms stay down.
