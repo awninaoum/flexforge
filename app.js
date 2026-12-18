@@ -311,7 +311,7 @@ function readiness(ph) {
 const FIG = '<svg viewBox="0 0 64 64"><g class="b"><circle cx="32" cy="12" r="6"/><path d="M32 18v20M32 24l-12 8M32 24l12 8M32 38l-9 16M32 38l9 16"/></g></svg>';
 function pic(id, cls = '') {
   const e = BY[id], n = esc(e ? e.img : id);
-  return `<div class="pic ${cls}" data-img="${n}"><div class="ph">${FIG}<i>image soon</i></div><img class="s" src="images/${n}-start.jpg" alt="" loading="lazy"><img class="e" src="images/${n}-end.jpg" alt="${esc(e ? e.name : '')}" loading="lazy">${(cls === 'hero' || cls === 'stage') && typeof LOOPS !== 'undefined' && LOOPS[id] ? `<video class="loop" src="${esc(LOOPS[id])}" autoplay muted loop playsinline preload="auto" aria-label="${esc(e ? e.name : '')} animation"></video>` : ''}${(cls === 'hero' || cls === 'stage') && vidOf(id) ? `<button class="picvid" data-act="video" data-id="${esc(id)}">▶ Watch video</button>` : ''}</div>`;
+  return `<div class="pic ${cls}" data-img="${n}"><div class="ph">${FIG}<i>image soon</i></div><img class="s" src="images/${n}-start.jpg" alt="" loading="lazy"><img class="e" src="images/${n}-end.jpg" alt="${esc(e ? e.name : '')}" loading="lazy">${(cls === 'hero' || cls === 'stage') && typeof LOOPS !== 'undefined' && LOOPS[id] ? `<video class="loop" src="${esc(LOOPS[id])}" autoplay muted loop playsinline preload="auto" aria-label="${esc(e ? e.name : '')} animation"></video>` : ''}${(cls === 'hero' || cls === 'stage') ? (vidOf(id) ? `<button class="picvid" data-act="video" data-id="${esc(id)}">▶ Watch video</button>` : `<a class="picvid" href="${ytFind(id)}" target="_blank" rel="noopener">▶ Find a video</a>`) : ''}</div>`;
 }
 document.addEventListener('load', ev => { const t = ev.target; if (t.tagName === 'IMG' && t.classList.contains('s')) t.parentNode.classList.add('has'); }, true);
 document.addEventListener('error', ev => {
@@ -717,12 +717,13 @@ function sheetEx(id, ctx) {
     <form id="logForm" class="frow" style="margin-top:10px"><input name="v" type="number" inputmode="numeric" min="1" max="3600" required placeholder="${f === 's' ? 'Seconds held' : 'Reps done'}" aria-label="Value"><button class="btn sm" style="flex:none">Log a set</button></form>
     ${L.length ? `<ul class="list">${L.map(l => `<li><span>${nice(l.d)}</span><b>${l.r ? l.r + ' reps' : l.s + 's'}${l.kg ? ' · ' + l.kg + ' kg' : ''}</b></li>`).join('')}</ul>` : ''}
     ${alts.length ? `<label class="field"><span>Swap for another ${esc(e.cat)} exercise</span><select id="swapSel"><option value="">Choose…</option>${alts.map(a => `<option value="${a.id}">${esc(a.name)} (level ${a.level})</option>`).join('')}</select></label>` : ''}
-    ${vidOf(id) ? `<div class="srow"><span>Video</span><button class="btn sm" style="display:inline-flex" data-act="video" data-id="${id}">▶ Watch how</button></div>` : ''}
+    <div class="srow"><span>Video</span>${vidOf(id) ? `<button class="btn sm" style="display:inline-flex" data-act="video" data-id="${id}">▶ Watch how</button>` : `<a class="btn sm" style="display:inline-flex;text-decoration:none" href="${ytFind(id)}" target="_blank" rel="noopener">▶ Find on YouTube</a>`}</div>
     ${typeof POSES !== 'undefined' && POSES[id] ? `<div class="srow"><span>Gemini picture prompts</span><div class="chips"><button data-act="copyPrompt" data-id="${id}" data-w="0">Copy start prompt</button><button data-act="copyPrompt" data-id="${id}" data-w="1">Copy end prompt</button></div></div>` : ''}
     <div class="frow" style="margin-top:12px"><button class="btn sm ghost" data-act="toFocus" data-id="${id}">${S.focus.ex.includes(id) ? 'In focus list' : 'Add to focus'}</button><button class="btn sm dark" data-act="close">Close</button></div>`);
 }
 
 /* ---------- in-app video (optional, from VIDEOS in library.js) ---------- */
+const ytFind = id => 'https://www.youtube.com/results?search_query=' + encodeURIComponent((BY[id] ? BY[id].name.replace(/\(.*?\)/g, '') : id) + ' exercise how to');
 const vidOf = id => { const v = typeof VIDEOS !== 'undefined' && VIDEOS[id]; if (!v) return null; const [url, st, en] = Array.isArray(v) ? v : [v, 0, 0]; return url ? { url, st: +st || 0, en: +en || 0 } : null; };
 let vidTimer = 0;
 function vidEmbed(v) {
@@ -895,7 +896,7 @@ function pDraw() {
     : `<button data-act="pprev" aria-label="Previous">${ICON.prev}</button>${isReps ? '<button class="main txt" data-act="pdone">DONE</button>' : `<button class="main" data-act="ppause" aria-label="${P.paused ? 'Resume' : 'Pause'}">${P.paused ? ICON.play : ICON.pause}</button>`}<button data-act="pskip" aria-label="Skip">${ICON.skip}</button>`;
   el.className = 'player open ' + P.phase;
   el.innerHTML = `<div class="pbar">${P.Q.map((_, i) => `<i class="${i < P.i ? 'd' : ''}"></i>`).join('')}</div>
-    <div class="ptop"><button data-act="pclose" aria-label="Close">${ICON.close}</button><span>${P.i + 1} / ${P.Q.length} <button data-act="psay" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">How to</button>${vidOf(P.Q[P.i].it.id) ? `<button data-act="pvid" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">▶ Video</button>` : ''}</span><button data-act="pmute" aria-label="Sound">${S.sound === 'On' ? ICON.snd : ICON.mute}</button></div>
+    <div class="ptop"><button data-act="pclose" aria-label="Close">${ICON.close}</button><span>${P.i + 1} / ${P.Q.length} <button data-act="psay" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">How to</button>${vidOf(P.Q[P.i].it.id) ? `<button data-act="pvid" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">▶ Video</button>` : `<a href="${ytFind(P.Q[P.i].it.id)}" target="_blank" rel="noopener" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px;text-decoration:none">▶ Video</a>`}</span><button data-act="pmute" aria-label="Sound">${S.sound === 'On' ? ICON.snd : ICON.mute}</button></div>
     ${pic(e.id, 'stage')}<div class="plabel">${label}</div><div class="pname">${esc(e.name)}</div>
     <div class="pmeta">${q.side ? q.side + ' side · ' : ''}Set ${q.set} of ${q.it.sets}${q.it.type !== 'reps' ? ' · hold ' + fmtT(q.it.hold) + (q.it.hold < 60 ? 's' : '') : ' · ' + q.it.reps + ' reps'}</div>
     <div class="pbig" id="pbig">${big}</div>
