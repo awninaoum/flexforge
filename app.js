@@ -110,7 +110,7 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
-const APPV = 'ff-22';
+const APPV = 'ff-23';
 const amN = N => Math.max(1, N + (S.amOff || 0));
 const sessN = (N, sess) => sess === 'am' ? amN(N) : N;
 function partDone(N, sess) {
@@ -373,7 +373,7 @@ function vToday() {
 
   /* Offer to repeat yesterday's part when it was started but not finished (a part never started is a missed day: those don't stack). */
   const started = (n, k) => Object.keys(S.done[n] || {}).some(x => x.startsWith(k + ':') && S.done[n][x]);
-  const unfinished = (n, k) => n >= 1 && started(n, k) && !partDone(n, k);
+  const unfinished = (n, k) => n >= 1 && (started(n, k) || car[k]) && !partDone(n, k);
   const offer = isToday ? [sess !== 'am' && unfinished(N - 1, 'pm') ? 'pm' : '', sess !== 'pm' && unfinished(amN(N) - 1, 'am') ? 'am' : ''].filter(Boolean) : [];
   const catchUp = isToday ? [car.pm && sess !== 'am' && !offer.includes('pm') ? 'Strength' : '', car.am && sess !== 'pm' && !offer.includes('am') ? 'Stretching' : ''].filter(Boolean) : [];
   const wrapPart = (L, t) => L.length ? `<div class="part">${t} · ${mins(L)} min · automatic</div><ul class="ex">${L.map((it, i) => exRow(it, i, { N: 'focus' })).join('')}</ul>` : '';
@@ -384,7 +384,7 @@ function vToday() {
   const list = wrapPart(W.pre, 'Warm-up') + (W.pre.length ? '<div class="part">Main workout</div>' : '') + list0 + wrapPart(W.post, 'Cool-down');
   const rem = S.rem.on ? '' : '';
   $('go').hidden = !items.length;
-  return topBar() + `<header class="hero"><span class="tag">Phase ${di.ph.n} · ${esc(di.ph.name)} · Week ${Math.min(di.week, 16)} of 16</span>
+  return topBar() + `<header class="hero"><span class="tag">Phase ${di.ph.n} · ${esc(di.ph.name)} · Week ${Math.min(di.week, 16)} of 16 · v${APPV.slice(3)}</span>
     <div class="dnav"><h1>Day ${N}</h1><button data-act="day" data-n="${Math.max(1, N - 1)}" aria-label="Previous day">${ICON.left}</button><button data-act="day" data-n="${N + 1}" aria-label="Next day">${ICON.right}</button></div>
     <p class="sub">${esc(di.tpl.title)}${amDay !== N && sess !== 'pm' ? ` · Stretching from Day ${amDay} (${esc(dayInfo(amDay).tpl.title)})` : ''} · ${isToday ? 'Today' : nice(di.date)}${N > TOTAL ? ' · programme finished, repeating Phase 4' : ''}</p>
     <div class="week">${strip}</div></header>
