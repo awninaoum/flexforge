@@ -371,7 +371,7 @@ function vToday() {
       <button data-act="sess" data-s="all" aria-pressed="${sess === 'all'}">Merged<small>One session</small></button></div>
     <div class="stats"><div><b>${esc(S.level)}</b><span>Level</span></div><div><b>${items.length ? mins(all) : 0} min</b><span>Duration</span></div><div><b>${items.length ? kcal(all) : 0} kcal</b><span>Calories</span></div></div>
     <button class="row" data-act="settings"><span class="ic">${ICON.set}</span><div><b>Workout settings</b><span>Rest ${S.rest}s · Get ready ${S.ready}s · Warm-up ${S.warmup === 'On' ? 'on' : 'off'}</span></div>${ICON.chev}</button>
-    <h2><span>Exercises (${items.length})</span><small>${n ? `${n} of ${items.length} done` : ''}</small></h2>${list}
+    <h2><span>Exercises (${items.length})</span><small>${n ? `${n} of ${items.length} done` : ''}</small></h2>${route !== 'focus' ? '<p class="tiphint">Tap the round circle on the right of an exercise to mark it done. Tap a green one again to undo it.</p>' : ''}${list}
     <a class="row" href="#routines" style="text-decoration:none;color:inherit;margin-top:16px"><span class="ic">${ICON.flame}</span><div><b>Quick routines</b><span>Short on time? Wake up, posture, desk, sleep, hips</span></div>${ICON.chev}</a>
     ${storageOK ? '' : '<p class="muted" style="margin:16px 20px">This browser is blocking storage, so progress will not be saved here.</p>'}`;
 }
