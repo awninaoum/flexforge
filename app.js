@@ -119,17 +119,38 @@ function partDone(N, sess) {
   return L.every(it => d[sess + ':' + it.id]);
 }
 function markParts(pairs) { pairs.forEach(([N, sess]) => { if (N === 'focus' || (sess !== 'am' && sess !== 'pm')) return; if (partDone(N, sess)) { S.done[N] = S.done[N] || {}; S.done[N]['!' + sess] = true; } }); }
+function rollDecide(r) {
+  /* r = { t: day the check ran, pN/aN: the PM/AM programme days that were due the day before } */
+  const pmOK = partDone(r.pN, 'pm'), amOK = partDone(r.aN, 'am');
+  const newP = r.pN + (pmOK ? 1 : 0), newA = r.aN + (amOK ? 1 : 0);
+  S.start = addDays(r.t, -(newP - 1));
+  S.amOff = newA - newP;
+  S.carry = { am: !amOK, pm: !pmOK, d: r.t };
+}
 function rollover() {
   const t = todayKey();
-  if (!S.rollK || S.rollK >= t || S.rollK < S.start) { if (S.rollK !== t) { S.rollK = t; save(); } return; }
-  const pN = Math.max(1, daysBetween(S.start, S.rollK) + 1), aN = amN(pN);
-  const pmOK = partDone(pN, 'pm'), amOK = partDone(aN, 'am');
-  const gap = daysBetween(S.rollK, t);
-  const newP = pN + (pmOK ? 1 : 0), newA = aN + (amOK ? 1 : 0);
-  S.start = addDays(t, -(newP - 1));
-  S.amOff = newA - newP;
-  S.carry = { am: !amOK, pm: !pmOK, d: t };
+  if (!S.rollK || S.rollK >= t || S.rollK < S.start) {
+    if (S.rollK !== t) { S.rollK = t; save(); }
+    /* one-time: the check already ran today before re-checking existed, so rebuild what it looked at */
+    else if (!S.rollFrom && S.carry && S.carry.d === t) {
+      const n = todayN(), a = amN(n);
+      S.rollFrom = { t, pN: S.carry.pm ? n : n - 1, aN: S.carry.am ? a : a - 1 };
+      if (S.rollFrom.pN >= 1 && S.rollFrom.aN >= 1) rollDecide(S.rollFrom); else delete S.rollFrom;
+      save();
+    }
+    return;
+  }
+  const pN = Math.max(1, daysBetween(S.start, S.rollK) + 1);
+  S.rollFrom = { t, pN, aN: amN(pN) };
+  rollDecide(S.rollFrom);
   S.rollK = t; save();
+}
+/* Changing a tick on yesterday's page (after today's check ran) re-runs the check, so an untick there still carries the part over to today.
+   Ticks made on today's page never re-run it: finishing a carried part today moves the plan on tomorrow, not straight away. */
+function recheck(N, sess) {
+  const r = S.rollFrom;
+  if (!r || r.t !== todayKey()) return;
+  if ((sess === 'pm' && N === r.pN) || (sess === 'am' && N === r.aN)) rollDecide(r);
 }
 function dayInfo(N) {
   const week = Math.ceil(N / 7), w = Math.min(week, 16);
@@ -1075,7 +1096,7 @@ document.addEventListener('click', ev => {
     case 'tick': {
       const N = route === 'focus' ? 'focus' : (d.n ? +d.n : sessN(viewN || todayN(), d.sess)), k = d.sess + ':' + d.id;
       if (N === 'focus') break;
-      S.done[N] = S.done[N] || {}; S.done[N][k] = !S.done[N][k]; if (!S.done[N][k]) delete S.done[N]['!' + d.sess]; markParts([[N, d.sess]]); save(); draw(); break;
+      S.done[N] = S.done[N] || {}; S.done[N][k] = !S.done[N][k]; if (!S.done[N][k]) delete S.done[N]['!' + d.sess]; markParts([[N, d.sess]]); if (viewN && viewN !== todayN()) recheck(N, d.sess); save(); draw(); break;
     }
     case 'ex': {
       const N = d.n ? +d.n : sessN(viewN || todayN(), d.sess);
