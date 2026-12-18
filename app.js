@@ -694,12 +694,19 @@ function sheetSettings() {
     <button class="btn dark" style="margin-top:12px" data-act="close">Done</button>`);
 }
 let exCtx = null;
+const you = t => String(t).replace(/\bherself\b/g, 'yourself').replace(/\bher\b/g, 'your').replace(/\bshe is\b/gi, 'you are').replace(/\bshe\b/gi, 'you').replace(/\bhers\b/g, 'yours');
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+function howTo(id) {
+  const p = typeof POSES !== 'undefined' && POSES[id]; if (!p) return '';
+  return `<div class="howto"><b>How to do it</b><ol><li><span>Start:</span> ${esc(cap(you(p[0])))}.</li><li><span>Move to:</span> ${esc(cap(you(p[1])))}.</li><li><span>Then:</span> ${BY[id] && BY[id].type === 'reps' ? 'go back to the start with control. That is one rep.' : 'hold this position, breathing slowly.'}</li></ol></div>`;
+}
 function sheetEx(id, ctx) {
   const e = BY[id]; if (!e) return; exCtx = ctx || null;
   const L = logsOf(id).slice(-8).reverse(), f = e.type === 'reps' ? 'r' : 's';
   const alts = ctx && ctx.sess ? EX.filter(x => x.cat === e.cat && x.id !== id && eqOK(x)).slice(0, 60) : [];
   openSheet(`${pic(id, 'hero')}<h3 style="text-transform:uppercase;text-align:center">${esc(e.name)}</h3>
     <p class="muted" style="text-align:center">${esc(e.cat)} · ${esc(e.mus)}</p>
+    ${howTo(id)}
     <div class="srow"><span>Default dose</span><b>${amt(dose(e))}</b></div>
     <div class="srow"><span>Type · level</span><span>${esc(e.type)} · ${['', 'beginner', 'intermediate', 'advanced'][e.level]}</span></div>
     <div class="srow"><span>Equipment</span><span>${esc(e.eq.join(', '))}</span></div>
@@ -771,7 +778,7 @@ function startPlayer(items, meta) {
   const Q = [];
   items.forEach((it, ii) => { const sides = it.side ? ['Right', 'Left'] : ['']; for (let s = 1; s <= it.sets; s++) sides.forEach(sd => Q.push({ it, ii, set: s, side: sd })); });
   if (!Q.length) return;
-  P = { told: {}, Q, i: 0, phase: 'ready', end: 0, left: 0, paused: false, last: -1, reps: 0, done: {}, meta, t0: Date.now(), workStart: 0 };
+  P = { told: {}, Q, i: 0, phase: 'ready', end: 0, left: 0, paused: false, last: -1, reps: 0, done: {}, ok: {}, meta, t0: Date.now(), workStart: 0 };
   tone(660, 1, .001); keepAwake(true); $('player').classList.add('open'); pGo('ready');
 }
 function describe(q, full) {
@@ -798,7 +805,10 @@ function pGo(ph) {
 }
 function pLog(full) {
   const q = P.Q[P.i];
-  if (q.it.type === 'reps') addLog(q.it.id, P.reps, 'r', q.set);
+  const el = (Date.now() - P.workStart) / 1000;
+  const ok = q.it.type === 'reps' ? full && el >= Math.max(4, q.it.reps * 1.2) : (full ? true : el >= q.it.hold * 0.8);
+  if (ok) P.ok[q.ii] = (P.ok[q.ii] || 0) + 1;
+  if (q.it.type === 'reps' && ok) addLog(q.it.id, P.reps, 'r', q.set);
   if (S.load[q.it.id] && S.logs.length) { const l = S.logs[S.logs.length - 1]; if (l.ex === q.it.id && l.d === todayKey()) l.kg = S.load[q.it.id]; }
   else { const held = full ? q.it.hold : Math.round((Date.now() - P.workStart) / 1000); if (held >= 3) addLog(q.it.id, held, 's', q.set); }
   P.done[q.ii] = (P.done[q.ii] || 0) + 1;
@@ -833,20 +843,36 @@ setInterval(pTick, 200);
 function pFinish() {
   P.phase = 'fin'; keepAwake(false); bell(2);
   const items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []), full = items.filter((it, ii) => (P.done[ii] || 0) >= it.sets * (it.side ? 2 : 1));
-  const m = P.meta;
-  if (m.N !== 'focus') { full.forEach(it => { const n = it.N || m.N; S.done[n] = S.done[n] || {}; S.done[n][it.sess + ':' + it.id] = true; }); markParts(items.filter(it => it.N).map(it => [it.N, it.sess])); }
-  const minutes = Math.max(1, Math.round((Date.now() - P.t0) / 60000));
-  P.counted = full.length >= Math.ceil(items.length / 2);
-  if (P.counted) S.sessions.push({ d: todayKey(), k: m.kind, N: m.N, min: minutes, kcal: kcal(full), n: full.length });
+  void full; P.rev = {};
+  items.forEach((it, ii) => { if (it && it.sess !== 'warm' && it.sess !== 'cool') P.rev[ii] = (P.ok[ii] || 0) >= it.sets * (it.side ? 2 : 1); });
+  P.mins = Math.max(1, Math.round((Date.now() - P.t0) / 60000));
   save(); pDraw();
 }
+/* Only what you confirm on the review screen is marked done. */
+function pSave() {
+  if (!P || P.saved || !P.rev) return; P.saved = true;
+  const m = P.meta, items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []);
+  const ok = Object.keys(P.rev).filter(ii => P.rev[ii]).map(ii => items[ii]), all = Object.keys(P.rev).length;
+  if (m.N !== 'focus') { ok.forEach(it => { const n = it.N || m.N; S.done[n] = S.done[n] || {}; S.done[n][it.sess + ':' + it.id] = true; }); markParts(items.filter(it => it && it.N).map(it => [it.N, it.sess])); }
+  P.counted = all ? ok.length >= Math.ceil(all / 2) : true;
+  if (P.counted) S.sessions.push({ d: todayKey(), k: m.kind, N: m.N, min: P.mins, kcal: kcal(ok.length ? ok : items), n: ok.length });
+  save();
+}
 function pClose() {
-  if (P && P.phase !== 'fin') {
+  if (P && P.phase === 'fin') pSave();
+  else if (P) {
     const m = P.meta, items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []);
-    if (m.N !== 'focus') { items.forEach((it, ii) => { if ((P.done[ii] || 0) >= it.sets * (it.side ? 2 : 1)) { const n = it.N || m.N; S.done[n] = S.done[n] || {}; S.done[n][it.sess + ':' + it.id] = true; } }); markParts(items.filter(it => it.N).map(it => [it.N, it.sess])); }
+    if (m.N !== 'focus') { items.forEach((it, ii) => { if ((P.ok[ii] || 0) >= it.sets * (it.side ? 2 : 1)) { const n = it.N || m.N; S.done[n] = S.done[n] || {}; S.done[n][it.sess + ':' + it.id] = true; } }); markParts(items.filter(it => it.N).map(it => [it.N, it.sess])); }
     save();
   }
   P = null; keepAwake(false); $('player').classList.remove('open'); draw();
+}
+function reviewBox(items) {
+  const keys = Object.keys(P.rev || {}); if (!keys.length) return '';
+  const off = keys.filter(ii => !P.rev[ii]);
+  return `<div class="rate review" style="text-align:left"><b>What did you really finish?</b><p class="muted" style="margin:4px 0 8px">Only ticked exercises count as done. ${off.length ? `${off.length} ${off.length > 1 ? 'were' : 'was'} skipped or cut short, so ${off.length > 1 ? 'they are' : 'it is'} unticked. Unticked exercises come back next time.` : 'Untick anything you skipped or cut short.'}</p>
+    <ul class="list">${keys.map(ii => { const it = items[ii], e = BY[it.id], on = P.rev[ii]; return `<li><button type="button" data-act="prev" data-ii="${ii}" aria-pressed="${on}" style="all:unset;display:flex;gap:10px;align-items:center;width:100%;cursor:pointer"><b style="width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;${on ? 'background:#1f9d55;color:#fff' : 'border:2px solid #bbb;color:#bbb'}">${on ? '✓' : '✕'}</b><span>${esc(e.name)} <small class="muted">${amt(it)}</small></span></button></li>`; }).join('')}</ul>
+    ${off.length ? `<button class="btn sm ghost" data-act="predo" style="margin-top:8px">Do the unticked ones now</button>` : ''}</div>`;
 }
 const rateBox = () => P && P.rate && BY[P.rate] ? `<div class="rate"><b>How was ${esc(BY[P.rate].name)}?</b><div class="chips"><button data-act="prate" data-v="easy">Too easy</button><button data-act="prate" data-v="right">Just right</button><button data-act="prate" data-v="hard">Too hard</button></div></div>` : '';
 function pDraw() {
@@ -855,7 +881,8 @@ function pDraw() {
     const items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []);
     el.innerHTML = `<div class="fin" style="display:block"><div class="big">Session complete</div><p class="muted">${items.length} exercises · ${Math.max(1, Math.round((Date.now() - P.t0) / 60000))} min · about ${kcal(items)} kcal<br>Your holds and reps are saved in Progress.</p><p class="big" style="color:var(--acc)">${ICON.flame.replace('<svg', '<svg style="width:40px;height:40px;fill:#ff5f2e;vertical-align:-6px"')} ${streak()}</p><p class="muted">day streak</p>${rateBox()}
       ${P.effort ? `<p class="ok">Effort ${P.effort} of 5 saved.</p>` : `<div class="rate"><b>How hard was this session?</b><div class="chips eff">${['Very easy', 'Easy', 'Good', 'Hard', 'Too hard'].map((l, i) => `<button data-act="peffort" data-v="${i + 1}">${i + 1}<small>${l}</small></button>`).join('')}</div></div>`}
-      <button class="btn" data-act="pclose" style="margin-top:20px">Done</button></div>`;
+      ${reviewBox(items)}
+      <button class="btn" data-act="pclose" style="margin-top:20px">${P.rev && Object.keys(P.rev).length ? 'Save and close' : 'Done'}</button></div>`;
     return;
   }
   const q = P.Q[P.i], show = P.phase === 'rest' || P.phase === 'ready' ? q : q, e = BY[show.it.id];
@@ -881,6 +908,8 @@ $('player').addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || !P) return;
   const a = b.dataset.act;
   if (a === 'pclose') pClose();
+  else if (a === 'prev') { P.rev[b.dataset.ii] = !P.rev[b.dataset.ii]; pDraw(); }
+  else if (a === 'predo') { const items = P.Q.reduce((x, q) => (x[q.ii] = q.it, x), []), redo = Object.keys(P.rev).filter(ii => !P.rev[ii]).map(ii => items[ii]), meta = P.meta; pSave(); P = null; startPlayer(redo, meta); }
   else if (a === 'pvid' || a === 'video') openVideo(b.dataset.id || P.Q[P.i].it.id);
   else if (a === 'prate') { rateEx(P.rate, b.dataset.v); P.rate = null; pDraw(); }
   else if (a === 'peffort') { P.effort = +b.dataset.v; rateEffort(P.effort); pDraw(); }
