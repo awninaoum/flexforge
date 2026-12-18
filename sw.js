@@ -1,5 +1,5 @@
 /* Flexforge offline cache. Bump VERSION when app files change. */
-const VERSION = 'ff-20';
+const VERSION = 'ff-21';
 const SHELL = ['./', 'index.html', 'app.js', 'library.js', 'prompts.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

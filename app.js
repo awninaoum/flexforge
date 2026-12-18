@@ -110,6 +110,7 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
+const APPV = 'ff-21';
 const amN = N => Math.max(1, N + (S.amOff || 0));
 const sessN = (N, sess) => sess === 'am' ? amN(N) : N;
 function partDone(N, sess) {
@@ -370,6 +371,7 @@ function vToday() {
   const n = items.filter(it => (S.done[it.N] || {})[it.sess + ':' + it.id]).length;
   const amDay = amN(N), car = S.carry && S.carry.d === todayKey() ? S.carry : {};
   const catchUp = isToday ? [car.pm && (sess !== 'am') ? 'Strength' : '', car.am && (sess !== 'pm') ? 'Stretching' : ''].filter(Boolean) : [];
+  const offer = isToday && N > 1 ? [!car.pm && sess !== 'am' && !partDone(N - 1, 'pm') ? 'pm' : '', !car.am && sess !== 'pm' && amN(N) > 1 && !partDone(amN(N) - 1, 'am') ? 'am' : ''].filter(Boolean) : [];
   const wrapPart = (L, t) => L.length ? `<div class="part">${t} · ${mins(L)} min · automatic</div><ul class="ex">${L.map((it, i) => exRow(it, i, { N: 'focus' })).join('')}</ul>` : '';
   const list0 = sess === 'all'
     ? `<div class="part">AM · Mobility + splits</div><ul class="ex">${items.filter(i => i.sess === 'am').map((it, i) => exRow(it, i, { N })).join('')}</ul>` +
@@ -383,6 +385,7 @@ function vToday() {
     <p class="sub">${esc(di.tpl.title)}${amDay !== N && sess !== 'pm' ? ` · Stretching from Day ${amDay} (${esc(dayInfo(amDay).tpl.title)})` : ''} · ${isToday ? 'Today' : nice(di.date)}${N > TOTAL ? ' · programme finished, repeating Phase 4' : ''}</p>
     <div class="week">${strip}</div></header>
     ${catchUp.length ? `<div class="banner">${catchUp.join(' and ')} carried over: finish ${catchUp.length > 1 ? 'them' : 'it'} to move on to the next day.</div>` : ''}
+    ${offer.map(k => `<div class="banner">Yesterday's ${k === 'pm' ? 'strength' : 'stretching'} isn't finished.<button data-act="repeatPart" data-k="${k}">Repeat it today</button></div>`).join('')}
     ${!isToday ? `<div class="banner">Viewing ${nice(di.date)}<button data-act="day" data-n="${todayN()}">Back to today</button></div>` : ''}
     ${isToday && daysSince((lastCheckin() || {}).d) >= 14 ? `<a class="row" href="#checkin" style="text-decoration:none;color:inherit"><span class="ic">${ICON.target}</span><div><b>${lastCheckin() ? 'Check-in test due' : 'Take your first check-in test'}</b><span>4 quick tests set your level for each body area</span></div>${ICON.chev}</a>` : ''}
     ${isToday && daysSince((S.depth[S.depth.length - 1] || {}).d) >= 7 ? `<a class="row" href="#progress" style="text-decoration:none;color:inherit"><span class="ic">${ICON.ruler}</span><div><b>Log your split depth</b><span>Weekly measurement that sets your stretch holds</span></div>${ICON.chev}</a>` : ''}
@@ -702,7 +705,7 @@ function openSheet(html) { $('sheet').innerHTML = '<div class="grab"></div>' + h
 const closeSheet = () => $('dim').classList.remove('open');
 function sheetSettings() {
   const ch = (k, vals, fmt) => `<div class="chips">${vals.map(v => `<button data-act="opt" data-k="${k}" data-v="${v}" aria-pressed="${S[k] == v}">${fmt ? fmt(v) : v}</button>`).join('')}</div>`;
-  openSheet(`<h3>Workout settings</h3>
+  openSheet(`<h3>Workout settings</h3><p class="muted" style="margin:-6px 0 8px;font-size:12px">App version ${APPV}</p>
     <div class="srow"><span>Rest between sets</span>${ch('rest', [10, 15, 20, 30, 45, 60, 90], v => v + 's')}</div>
     <div class="srow"><span>Get-ready countdown</span>${ch('ready', [3, 5, 10, 15], v => v + 's')}</div>
     <div class="srow"><span>Beeps</span>${ch('sound', ['On', 'Off'])}</div>
@@ -1103,6 +1106,11 @@ document.addEventListener('click', ev => {
       sheetEx(d.id, route === 'today' && d.sess && d.sess !== 'warm' && d.sess !== 'cool' ? { N, sess: d.sess, i: +d.i } : null); break;
     }
     case 'settings': sheetSettings(); break;
+    case 'repeatPart': {
+      const t = todayKey(), c = S.carry && S.carry.d === t ? S.carry : { am: false, pm: false, d: t };
+      if (d.k === 'pm') { S.start = addDays(S.start, 1); S.amOff = (S.amOff || 0) + 1; c.pm = true; } else { S.amOff = (S.amOff || 0) - 1; c.am = true; }
+      S.carry = c; delete S.rollFrom; save(); toast(`Yesterday's ${d.k === 'pm' ? 'strength' : 'stretching'} is now today's.`); draw(); break;
+    }
     case 'opt': S[d.k] = isNaN(d.v) ? d.v : +d.v; save(); if ($('dim').classList.contains('open') && b.closest('#sheet')) sheetSettings(); draw(); break;
     case 'close': closeSheet(); break;
     case 'pweek': planWeek = +d.w; draw(); break;
