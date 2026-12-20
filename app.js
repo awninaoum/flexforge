@@ -110,7 +110,7 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
-const APPV = 'ff-23';
+const APPV = 'ff-24';
 const amN = N => Math.max(1, N + (S.amOff || 0));
 const sessN = (N, sess) => sess === 'am' ? amN(N) : N;
 function partDone(N, sess) {
