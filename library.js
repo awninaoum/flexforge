@@ -706,6 +706,8 @@ const COOLDOWN = { count: 3, hold: 30, ex: ['childs-pose', 'supine-knee-drop-twi
 const LOOPS = {
   'goblet-squat': 'videos/goblet-squat.mp4',
   'dumbbell-snatch': 'videos/dumbbell-snatch.mp4',
+  'wide-frog-low-frog-squat-with': 'videos/wide-frog-low-frog-squat-with.mp4',
+  'sphinx-pose': 'videos/sphinx-pose.mp4',
 };
 
 const VIDEOS = {
