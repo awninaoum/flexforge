@@ -708,6 +708,19 @@ const LOOPS = {
   'dumbbell-snatch': 'videos/dumbbell-snatch.mp4',
   'wide-frog-low-frog-squat-with': 'videos/wide-frog-low-frog-squat-with.mp4',
   'sphinx-pose': 'videos/sphinx-pose.mp4',
+  '90-90-hip-switches': 'videos/90-90-hip-switches.mp4',
+  'ball-roll-forearm-nerve-glides': 'videos/ball-roll-forearm-nerve-glides.mp4',
+  'bench-supported-lateral-hip-opener': 'videos/bench-supported-lateral-hip-opener.mp4',
+  'crab-reach-tabletop-bridge-rotation': 'videos/crab-reach-tabletop-bridge-rotation.mp4',
+  'ghost-taps': 'videos/ghost-taps.mp4',
+  'horse-stance-chest-down-isometric-push': 'videos/horse-stance-chest-down-isometric-push.mp4',
+  'kneeling-90-90-shift': 'videos/kneeling-90-90-shift.mp4',
+  'kneeling-knuckle-wrist-rolls': 'videos/kneeling-knuckle-wrist-rolls.mp4',
+  'lizard-to-frog-transition': 'videos/lizard-to-frog-transition.mp4',
+  'prone-hands-behind-back-ball-reach': 'videos/prone-hands-behind-back-ball-reach.mp4',
+  'sciatic-nerve-floss': 'videos/sciatic-nerve-floss.mp4',
+  'standing-hip-cars-knee-circles': 'videos/standing-hip-cars-knee-circles.mp4',
+  'twisted-l-with-arm-reach': 'videos/twisted-l-with-arm-reach.mp4',
 };
 
 const VIDEOS = {
