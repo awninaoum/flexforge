@@ -73,7 +73,8 @@ const KEY = 'flexforge.v1';
 const DEF = { v: 2, start: todayKey(), sess: 'pm', rest: 20, ready: 5, sound: 'On', voice: 'On', level: 'Beginner', weight: 65, equip: ['dumbbell', 'barbell', 'box or bench'], equipV: 2, load: {},
   done: {}, sessions: [], logs: [], swaps: {}, goals: {}, custom: [], depth: [], weights: [], tests: {},
   focus: { muscles: [], ex: [], min: 20, mode: 'muscles' }, adapt: {}, dayAdj: 1, efforts: [], effortMark: 0, checkins: [], rem: { on: false, am: '07:00', pm: '18:00', fired: {} },
-  box: { rounds: 3, round: 120, rest: 60, prep: 10, calls: 'On' }, warmup: 'On', photos: [], vrate: 0.85, amOff: 0, rollK: '', carry: {} };
+  box: { rounds: 3, round: 120, rest: 60, prep: 10, calls: 'On' }, warmup: 'On', photos: [], vrate: 0.85, amOff: 0, rollK: '', carry: {},
+  hang: { n: 30, run: 0, last: '', days: {} } };
 let S = structuredClone(DEF), storageOK = true;
 try {
   const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -110,7 +111,46 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
-const APPV = 'ff-27';
+const APPV = 'ff-28';
+/* Daily dead hang: 3 hangs of n seconds, 60 s rest. 4 days in a row of "All 3 full" adds 5 s and starts the count again.
+   "Cut short" keeps n and resets the count. A missed day breaks the row, so it never raises n. Results are kept by date in S.hang.days. */
+const HANG = { sets: 3, rest: 60, need: 4, step: 5, min: 5, max: 300 };
+function hangState() {
+  const h = S.hang && typeof S.hang === 'object' ? S.hang : (S.hang = {});
+  if (!(h.n >= HANG.min)) h.n = 30;
+  if (!(h.run >= 0)) h.run = 0;
+  if (typeof h.last !== 'string') h.last = '';
+  if (!h.days || typeof h.days !== 'object') h.days = {};
+  return h;
+}
+function hangRecord(day, res) {
+  const h = hangState(), old = h.days[day];
+  if (old && old.was) { h.n = old.was.n; h.run = old.was.run; h.last = old.was.last; }  /* same day again: replace that day's result */
+  const was = { n: h.n, run: h.run, last: h.last }, used = h.n;
+  let up = false;
+  if (res === 'full') {
+    h.run = (h.last === addDays(day, -1) && h.run > 0 ? h.run : 0) + 1;
+    if (h.run >= HANG.need) { h.n = Math.min(HANG.max, h.n + HANG.step); h.run = 0; up = true; }
+  } else h.run = 0;
+  h.last = day;
+  h.days[day] = { n: used, r: res === 'full' ? 'full' : 'short', was };
+  return up;
+}
+function hangSetN(v) { const h = hangState(), t = h.days[todayKey()]; h.n = clamp(Math.round(v / 5) * 5, HANG.min, HANG.max); h.run = 0; if (t && t.was) { t.was.n = h.n; t.was.run = 0; } }
+function hangRunNow() { const h = hangState(); return h.run > 0 && (h.last === todayKey() || h.last === addDays(todayKey(), -1)) ? h.run : 0; }
+let hangEdit = false;
+function hangCard() {
+  const h = hangState(), t = h.days[todayKey()], run = hangRunNow();
+  const status = t ? (t.r === 'full' ? `Done today: all 3 full at ${t.n} s` : `Done today: cut short at ${t.n} s`) : `${run} of ${HANG.need} full days in a row`;
+  return `<div class="card hang" style="margin:12px 16px 0"><div style="display:flex;align-items:center;gap:14px">${pic('dead-hang')}<div class="info" style="min-width:0"><b>Daily dead hang</b><span class="a">${HANG.sets} × ${h.n} s</span><em>${status}</em></div>
+    <button class="chk" data-act="hangInfo" aria-pressed="${!!t}" aria-label="${t ? 'Done today' : 'Not done yet today'}" style="flex:none"><span>${ICON.check}</span></button></div>
+    <div class="frow" style="margin-top:10px"><button class="btn sm" data-act="hangGo" style="flex:1">${t ? 'Hang again' : 'Start'}</button><button class="btn sm ghost" data-act="hangEdit" style="flex:none" aria-expanded="${hangEdit}">Change time</button></div>
+    ${hangEdit ? `<div class="step" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px"><button class="btn sm ghost" data-act="hangN" data-v="-5" aria-label="5 seconds less">−5 s</button><b style="font-size:18px">${h.n} s</b><button class="btn sm ghost" data-act="hangN" data-v="5" aria-label="5 seconds more">+5 s</button></div><p class="muted" style="font-size:12px;margin-top:6px;text-align:center">Changing the time starts the count of full days again.</p>` : ''}</div>`;
+}
+function hangStart() {
+  const h = hangState(), it = { id: 'dead-hang', type: 'hold', side: false, sets: HANG.sets, reps: 0, hold: h.n, step: 0, sess: 'hang' };
+  startPlayer([it], { N: 'focus', kind: 'hang', rest: HANG.rest });
+}
 const amN = N => Math.max(1, N + (S.amOff || 0));
 const sessN = (N, sess) => sess === 'am' ? amN(N) : N;
 function partDone(N, sess) {
@@ -393,6 +433,7 @@ function vToday() {
     ${!isToday ? `<div class="banner">Viewing ${nice(di.date)}<button data-act="day" data-n="${todayN()}">Back to today</button></div>` : ''}
     ${isToday && daysSince((lastCheckin() || {}).d) >= 14 ? `<a class="row" href="#checkin" style="text-decoration:none;color:inherit"><span class="ic">${ICON.target}</span><div><b>${lastCheckin() ? 'Check-in test due' : 'Take your first check-in test'}</b><span>4 quick tests set your level for each body area</span></div>${ICON.chev}</a>` : ''}
     ${isToday && daysSince((S.depth[S.depth.length - 1] || {}).d) >= 7 ? `<a class="row" href="#progress" style="text-decoration:none;color:inherit"><span class="ic">${ICON.ruler}</span><div><b>Log your split depth</b><span>Weekly measurement that sets your stretch holds</span></div>${ICON.chev}</a>` : ''}
+    ${isToday ? hangCard() : ''}
     <div class="seg" role="group" aria-label="Session">
       <button data-act="sess" data-s="am" aria-pressed="${sess === 'am'}">AM<small>Mobility + splits</small></button>
       <button data-act="sess" data-s="pm" aria-pressed="${sess === 'pm'}">PM<small>Strength + tendons</small></button>
@@ -826,7 +867,7 @@ function pSpeak() {
 }
 function pGo(ph) {
   const q = P.Q[P.i]; P.phase = ph; P.paused = false;
-  P.left = ph === 'ready' ? S.ready : ph === 'rest' ? S.rest : ph === 'switch' ? 5 : (q.it.type === 'reps' ? 0 : q.it.hold);
+  P.left = ph === 'ready' ? S.ready : ph === 'rest' ? (P.meta.rest || S.rest) : ph === 'switch' ? 5 : (q.it.type === 'reps' ? 0 : q.it.hold);
   P.end = Date.now() + P.left * 1000; P.last = P.left;
   if (ph === 'ready' || ph === 'rest' || ph === 'switch') pSpeak();
   if (ph === 'work') { P.rate = null; tone(1320, 350); P.reps = q.it.reps; P.workStart = Date.now(); }
@@ -837,6 +878,8 @@ function pLog(full) {
   const el = (Date.now() - P.workStart) / 1000;
   const ok = q.it.type === 'reps' ? full && el >= Math.max(4, q.it.reps * 1.2) : (full ? true : el >= q.it.hold * 0.8);
   if (ok) P.ok[q.ii] = (P.ok[q.ii] || 0) + 1;
+  P.done[q.ii] = P.done[q.ii] || 0;
+  if (P.meta.kind === 'hang') { P.done[q.ii]++; return; }
   if (q.it.type === 'reps' && ok) addLog(q.it.id, P.reps, 'r', q.set);
   if (S.load[q.it.id] && S.logs.length) { const l = S.logs[S.logs.length - 1]; if (l.ex === q.it.id && l.d === todayKey()) l.kg = S.load[q.it.id]; }
   else { const held = full ? q.it.hold : Math.round((Date.now() - P.workStart) / 1000); if (held >= 3) addLog(q.it.id, held, 's', q.set); }
@@ -847,7 +890,7 @@ function pNext(skipWork) {
   if (P.phase === 'work') {
     if (!skipWork || P.Q[P.i].it.type !== 'reps') pLog(!skipWork);
     const cur = P.Q[P.i], nx0 = P.Q[P.i + 1];
-    if ((!nx0 || nx0.ii !== cur.ii) && (P.done[cur.ii] || 0) > 0 && cur.it.sess !== 'warm' && cur.it.sess !== 'cool') P.rate = cur.it.id;
+    if ((!nx0 || nx0.ii !== cur.ii) && (P.done[cur.ii] || 0) > 0 && cur.it.sess !== 'warm' && cur.it.sess !== 'cool' && P.meta.kind !== 'hang') P.rate = cur.it.id;
     if (P.i >= P.Q.length - 1) { pFinish(); return; }
     const nx = P.Q[P.i + 1]; P.i++;
     pGo(nx.ii === cur.ii && nx.set === cur.set && nx.side ? 'switch' : 'rest');
@@ -873,13 +916,14 @@ function pFinish() {
   P.phase = 'fin'; keepAwake(false); bell(2);
   const items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []), full = items.filter((it, ii) => (P.done[ii] || 0) >= it.sets * (it.side ? 2 : 1));
   void full; P.rev = {};
-  items.forEach((it, ii) => { if (it && it.sess !== 'warm' && it.sess !== 'cool') P.rev[ii] = (P.ok[ii] || 0) >= it.sets * (it.side ? 2 : 1); });
+  if (P.meta.kind !== 'hang') items.forEach((it, ii) => { if (it && it.sess !== 'warm' && it.sess !== 'cool') P.rev[ii] = (P.ok[ii] || 0) >= it.sets * (it.side ? 2 : 1); });
   P.mins = Math.max(1, Math.round((Date.now() - P.t0) / 60000));
   save(); pDraw();
 }
 /* Only what you confirm on the review screen is marked done. */
 function pSave() {
   if (!P || P.saved || !P.rev) return; P.saved = true;
+  if (P.meta.kind === 'hang') { save(); return; }
   const m = P.meta, items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []);
   const ok = Object.keys(P.rev).filter(ii => P.rev[ii]).map(ii => items[ii]), all = Object.keys(P.rev).length;
   if (m.N !== 'focus') { ok.forEach(it => { const n = it.N || m.N; S.done[n] = S.done[n] || {}; S.done[n][it.sess + ':' + it.id] = true; }); markParts(items.filter(it => it && it.N).map(it => [it.N, it.sess])); }
@@ -906,6 +950,14 @@ function reviewBox(items) {
 const rateBox = () => P && P.rate && BY[P.rate] ? `<div class="rate"><b>How was ${esc(BY[P.rate].name)}?</b><div class="chips"><button data-act="prate" data-v="easy">Too easy</button><button data-act="prate" data-v="right">Just right</button><button data-act="prate" data-v="hard">Too hard</button></div></div>` : '';
 function pDraw() {
   const el = $('player'); if (!P) return;
+  if (P.phase === 'fin' && P.meta.kind === 'hang') {
+    const h = hangState(), t = h.days[todayKey()], n = P.Q[0].it.hold, all = (P.ok[0] || 0) >= HANG.sets;
+    el.innerHTML = `<div class="fin" style="display:block"><div class="big">Dead hang done</div><p class="muted">${HANG.sets} × ${n} s</p>
+      ${P.hangRes ? `<p class="ok" style="font-size:18px">${P.hangUp ? `Well done! 4 full days in a row. From now on: ${HANG.sets} × ${h.n} s.` : P.hangRes === 'full' ? `Saved: all 3 full. ${hangRunNow()} of ${HANG.need} full days in a row.` : `Saved: cut short. You stay at ${h.n} s and the count starts again.`}</p>`
+        : `<div class="rate"><b>How did it go?</b><p class="muted" style="margin:4px 0 8px">${t ? 'You already saved a result today. Your new answer replaces it.' : all ? 'The timer ran to the end of all 3 hangs.' : 'Some hangs were skipped or stopped early.'}</p><div class="chips"><button data-act="phang" data-v="full">All 3 full</button><button data-act="phang" data-v="short">Cut short</button></div></div>`}
+      <button class="btn" data-act="pclose" style="margin-top:20px">${P.hangRes ? 'Close' : 'Close without saving'}</button></div>`;
+    return;
+  }
   if (P.phase === 'fin') {
     const items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []);
     el.innerHTML = `<div class="fin" style="display:block"><div class="big">Session complete</div><p class="muted">${items.length} exercises · ${Math.max(1, Math.round((Date.now() - P.t0) / 60000))} min · about ${kcal(items)} kcal<br>Your holds and reps are saved in Progress.</p><p class="big" style="color:var(--acc)">${ICON.flame.replace('<svg', '<svg style="width:40px;height:40px;fill:#ff5f2e;vertical-align:-6px"')} ${streak()}</p><p class="muted">day streak</p>${rateBox()}
@@ -937,6 +989,7 @@ $('player').addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || !P) return;
   const a = b.dataset.act;
   if (a === 'pclose') pClose();
+  else if (a === 'phang') { if (!P.hangRes) { P.hangRes = b.dataset.v === 'full' ? 'full' : 'short'; P.hangUp = hangRecord(todayKey(), P.hangRes); save(); } pDraw(); }
   else if (a === 'prev') { P.rev[b.dataset.ii] = !P.rev[b.dataset.ii]; pDraw(); }
   else if (a === 'predo') { const items = P.Q.reduce((x, q) => (x[q.ii] = q.it, x), []), redo = Object.keys(P.rev).filter(ii => !P.rev[ii]).map(ii => items[ii]), meta = P.meta; pSave(); P = null; startPlayer(redo, meta); }
   else if (a === 'pvid' || a === 'video') openVideo(b.dataset.id || P.Q[P.i].it.id);
@@ -1110,6 +1163,10 @@ document.addEventListener('click', ev => {
       sheetEx(d.id, route === 'today' && d.sess && d.sess !== 'warm' && d.sess !== 'cool' ? { N, sess: d.sess, i: +d.i } : null); break;
     }
     case 'settings': sheetSettings(); break;
+    case 'hangGo': hangStart(); break;
+    case 'hangEdit': hangEdit = !hangEdit; draw(); break;
+    case 'hangN': hangSetN(hangState().n + +d.v); save(); draw(); break;
+    case 'hangInfo': { const t = hangState().days[todayKey()]; toast(t ? 'Dead hang done today.' : 'Press Start to do today\'s dead hang.'); break; }
     case 'repeatPart': {
       const t = todayKey(), c = S.carry && S.carry.d === t ? S.carry : { am: false, pm: false, d: t }, ks = d.k.split(',');
       if (ks.includes('pm')) { S.start = addDays(S.start, 1); S.amOff = (S.amOff || 0) + 1; c.pm = true; }
