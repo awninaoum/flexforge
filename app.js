@@ -818,7 +818,7 @@ function fbEnd(v) { // pause at the end second and offer a replay
 }
 function openVideo(id) {
   const v = vidOf(id), e = BY[id]; if (!v) return;
-  if (P && !P.paused && P.phase !== 'ready') { P.paused = true; if (typeof pDraw === 'function') pDraw(); }
+  if (P && !P.paused && P.phase !== 'ready') pPause(true);
   if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
   const em = vidEmbed(v), box = $('vid');
   const iframe = () => { $('vidFrame').innerHTML = `<iframe src="${esc(em.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(e.name)} video"></iframe>`; };
@@ -885,7 +885,15 @@ function pLog(full) {
   else { const held = full ? q.it.hold : Math.round((Date.now() - P.workStart) / 1000); if (held >= 3) addLog(q.it.id, held, 's', q.set); }
   P.done[q.ii] = (P.done[q.ii] || 0) + 1;
 }
+/* Pause works in every phase. It stops the clock and the voice; for rep exercises it also stops the time that counts towards "really done". */
+function pPause(on) {
+  if (!P || P.phase === 'fin' || !!P.paused === on) return;
+  if (on) { P.paused = true; P.pauseAt = Date.now(); try { speechSynthesis.cancel(); } catch (e) {} }
+  else { P.workStart += Date.now() - (P.pauseAt || Date.now()); P.end = Date.now() + P.left * 1000; P.paused = false; }
+  pDraw();
+}
 function pNext(skipWork) {
+  if (P.paused) { P.workStart += Date.now() - (P.pauseAt || Date.now()); P.paused = false; }
   if (P.phase === 'ready' || P.phase === 'rest' || P.phase === 'switch') { pGo('work'); return; }
   if (P.phase === 'work') {
     if (!skipWork || P.Q[P.i].it.type !== 'reps') pLog(!skipWork);
@@ -969,11 +977,12 @@ function pDraw() {
   const q = P.Q[P.i], show = P.phase === 'rest' || P.phase === 'ready' ? q : q, e = BY[show.it.id];
   const nx = P.Q.slice(P.i + 1).find(x => x.ii !== q.ii) || null;
   const isReps = P.phase === 'work' && q.it.type === 'reps';
-  const label = { ready: 'GET READY', rest: 'REST · NEXT UP', switch: 'SWITCH SIDES', work: q.it.sess === 'warm' ? 'WARM-UP' : q.it.sess === 'cool' ? 'COOL-DOWN' : '' }[P.phase];
+  const label = P.paused ? 'PAUSED' : { ready: 'GET READY', rest: 'REST · NEXT UP', switch: 'SWITCH SIDES', work: q.it.sess === 'warm' ? 'WARM-UP' : q.it.sess === 'cool' ? 'COOL-DOWN' : '' }[P.phase];
   const big = isReps ? '×' + P.reps : fmtT(P.left);
+  const pz = `<button data-act="ppause" aria-label="${P.paused ? 'Resume' : 'Pause'}">${P.paused ? ICON.play : ICON.pause}</button>`;
   const ctrl = P.phase === 'rest' || P.phase === 'switch' || P.phase === 'ready'
-    ? `<button data-act="pprev" aria-label="Previous">${ICON.prev}</button><button class="txt" data-act="padd">+10s</button><button class="main" data-act="pskip" aria-label="Start now">${ICON.skip}</button>`
-    : `<button data-act="pprev" aria-label="Previous">${ICON.prev}</button>${isReps ? '<button class="main txt" data-act="pdone">DONE</button>' : `<button class="main" data-act="ppause" aria-label="${P.paused ? 'Resume' : 'Pause'}">${P.paused ? ICON.play : ICON.pause}</button>`}<button data-act="pskip" aria-label="Skip">${ICON.skip}</button>`;
+    ? `<button data-act="pprev" aria-label="Previous">${ICON.prev}</button><button class="txt" data-act="padd">+10s</button>${pz}<button class="main" data-act="pskip" aria-label="Start now">${ICON.skip}</button>`
+    : `<button data-act="pprev" aria-label="Previous">${ICON.prev}</button>${isReps ? pz + '<button class="main txt" data-act="pdone">DONE</button>' : pz.replace('<button ', '<button class="main" ')}<button data-act="pskip" aria-label="Skip">${ICON.skip}</button>`;
   el.className = 'player open ' + P.phase;
   el.innerHTML = `<div class="pbar">${P.Q.map((_, i) => `<i class="${i < P.i ? 'd' : ''}"></i>`).join('')}</div>
     <div class="ptop"><button data-act="pclose" aria-label="Close">${ICON.close}</button><span>${P.i + 1} / ${P.Q.length} <button data-act="psay" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">How to</button>${vidOf(P.Q[P.i].it.id) ? `<button data-act="pvid" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">▶ Video</button>` : `<a href="${ytFind(P.Q[P.i].it.id)}" target="_blank" rel="noopener" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px;text-decoration:none">▶ Video</a>`}</span><button data-act="pmute" aria-label="Sound">${S.sound === 'On' ? ICON.snd : ICON.mute}</button></div>
@@ -982,7 +991,7 @@ function pDraw() {
     <div class="pbig" id="pbig">${big}</div>
     ${isReps ? '<div class="step"><button data-act="pminus" aria-label="One less rep">−</button><span class="muted">reps done</span><button data-act="pplus" aria-label="One more rep">+</button></div>' : ''}
     ${isLoaded(e) && P.phase !== 'rest' ? `<div class="step"><button data-act="pkg" data-v="-1" aria-label="Less weight">−</button><span class="muted"><b style="color:var(--ink)" id="pkgv">${S.load[e.id] || 0} kg</b> weight</span><button data-act="pkg" data-v="1" aria-label="More weight">+</button></div>` : ''}
-    <div class="ctrl">${ctrl}</div>${P.phase === 'rest' ? rateBox() : ''}
+    <div class="ctrl" style="gap:${isReps || P.phase !== 'work' ? 12 : 20}px">${ctrl}</div>${P.phase === 'rest' ? rateBox() : ''}
     ${nx ? `<div class="next">${pic(nx.it.id)}<div><small>Next up</small><b>${esc(BY[nx.it.id].name)}</b> <span class="warn" style="font-size:14px">${amt(nx.it)}</span></div></div>` : '<div class="next"><div><small>Last exercise</small><b>Finish strong</b></div></div>'}`;
 }
 $('player').addEventListener('click', ev => {
@@ -995,7 +1004,7 @@ $('player').addEventListener('click', ev => {
   else if (a === 'pvid' || a === 'video') openVideo(b.dataset.id || P.Q[P.i].it.id);
   else if (a === 'prate') { rateEx(P.rate, b.dataset.v); P.rate = null; pDraw(); }
   else if (a === 'peffort') { P.effort = +b.dataset.v; rateEffort(P.effort); pDraw(); }
-  else if (a === 'ppause') { if (P.paused) { P.end = Date.now() + P.left * 1000; P.paused = false; } else P.paused = true; pDraw(); }
+  else if (a === 'ppause') pPause(!P.paused);
   else if (a === 'padd') { P.end += 10000; P.left += 10; pDraw(); }
   else if (a === 'pskip') pNext(true);
   else if (a === 'pdone') pNext(false);
