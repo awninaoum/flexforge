@@ -954,8 +954,8 @@ function pDraw() {
     const h = hangState(), t = h.days[todayKey()], n = P.Q[0].it.hold, all = (P.ok[0] || 0) >= HANG.sets;
     el.innerHTML = `<div class="fin" style="display:block"><div class="big">Dead hang done</div><p class="muted">${HANG.sets} × ${n} s</p>
       ${P.hangRes ? `<p class="ok" style="font-size:18px">${P.hangUp ? `Well done! 4 full days in a row. From now on: ${HANG.sets} × ${h.n} s.` : P.hangRes === 'full' ? `Saved: all 3 full. ${hangRunNow()} of ${HANG.need} full days in a row.` : `Saved: cut short. You stay at ${h.n} s and the count starts again.`}</p>`
-        : `<div class="rate"><b>How did it go?</b><p class="muted" style="margin:4px 0 8px">${t ? 'You already saved a result today. Your new answer replaces it.' : all ? 'The timer ran to the end of all 3 hangs.' : 'Some hangs were skipped or stopped early.'}</p><div class="chips"><button data-act="phang" data-v="full">All 3 full</button><button data-act="phang" data-v="short">Cut short</button></div></div>`}
-      <button class="btn" data-act="pclose" style="margin-top:20px">${P.hangRes ? 'Close' : 'Close without saving'}</button></div>`;
+        : `<div class="rate"><b>How did it go?</b><p class="muted" style="margin:4px 0 8px">${t ? 'You already saved a result today. Your new answer replaces it.' : all ? 'The timer ran to the end of all 3 hangs.' : 'Some hangs were skipped or stopped early.'}</p></div><button class="btn" data-act="phang" data-v="full" style="margin-top:12px">All 3 full</button><button class="btn ghost" data-act="phang" data-v="short" style="margin-top:12px">Cut short</button>`}
+      ${P.hangRes ? '<button class="btn" data-act="pclose" style="margin-top:20px">Close</button>' : '<button class="btn sm ghost" data-act="pclose" style="margin:20px auto 0">Close without saving</button>'}</div>`;
     return;
   }
   if (P.phase === 'fin') {
