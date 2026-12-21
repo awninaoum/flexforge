@@ -721,6 +721,7 @@ const LOOPS = {
   'sciatic-nerve-floss': 'videos/sciatic-nerve-floss.mp4',
   'standing-hip-cars-knee-circles': 'videos/standing-hip-cars-knee-circles.mp4',
   'twisted-l-with-arm-reach': 'videos/twisted-l-with-arm-reach.mp4',
+  'worlds-greatest-stretch': 'videos/worlds-greatest-stretch.mp4',
 };
 
 const VIDEOS = {
