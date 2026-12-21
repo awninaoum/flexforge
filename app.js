@@ -74,7 +74,7 @@ const DEF = { v: 2, start: todayKey(), sess: 'pm', rest: 20, ready: 5, sound: 'O
   done: {}, sessions: [], logs: [], swaps: {}, goals: {}, custom: [], depth: [], weights: [], tests: {},
   focus: { muscles: [], ex: [], min: 20, mode: 'muscles' }, adapt: {}, dayAdj: 1, efforts: [], effortMark: 0, checkins: [], rem: { on: false, am: '07:00', pm: '18:00', fired: {} },
   box: { rounds: 3, round: 120, rest: 60, prep: 10, calls: 'On' }, warmup: 'On', photos: [], vrate: 0.85, amOff: 0, rollK: '', carry: {},
-  hang: { n: 30, run: 0, last: '', days: {} } };
+  hang: { n: 30, run: 0, last: '', days: {}, rounds: [] } };
 let S = structuredClone(DEF), storageOK = true;
 try {
   const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -111,9 +111,11 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
-const APPV = 'ff-28';
-/* Daily dead hang: 3 hangs of n seconds, 60 s rest. 4 days in a row of "All 3 full" adds 5 s and starts the count again.
-   "Cut short" keeps n and resets the count. A missed day breaks the row, so it never raises n. Results are kept by date in S.hang.days. */
+const APPV = 'ff-29';
+/* Daily dead hang: 3 hangs of n seconds, 60 s rest. Every round is kept in S.hang.rounds ({ d, t, n, r, sec }).
+   A day is a full day when any of its rounds was "All 3 full". 4 full days in a row add 5 s and start the count again.
+   A day with only cut-short rounds keeps n and resets the count. A missed day breaks the row, so it never raises n.
+   S.hang.days keeps one summary per date ({ n, r, was }) for this rule. */
 const HANG = { sets: 3, rest: 60, need: 4, step: 5, min: 5, max: 300 };
 function hangState() {
   const h = S.hang && typeof S.hang === 'object' ? S.hang : (S.hang = {});
@@ -121,12 +123,15 @@ function hangState() {
   if (!(h.run >= 0)) h.run = 0;
   if (typeof h.last !== 'string') h.last = '';
   if (!h.days || typeof h.days !== 'object') h.days = {};
+  if (!Array.isArray(h.rounds)) h.rounds = Object.keys(h.days).sort().map(d => ({ d, t: '', n: h.days[d].n, r: h.days[d].r, sec: h.days[d].r === 'full' ? HANG.sets * h.days[d].n : null })); /* ff-28 data: one result per day */
   return h;
 }
-function hangRecord(day, res) {
+function hangRecord(day, res, round) {
   const h = hangState(), old = h.days[day];
-  if (old && old.was) { h.n = old.was.n; h.run = old.was.run; h.last = old.was.last; }  /* same day again: replace that day's result */
-  const was = { n: h.n, run: h.run, last: h.last }, used = h.n;
+  if (round) h.rounds.push(Object.assign({ d: day }, round));
+  if (old && old.r === 'full') res = 'full';  /* the day is full if any round was */
+  if (old && old.was) { h.n = old.was.n; h.run = old.was.run; h.last = old.was.last; }  /* same day again: work the day out afresh */
+  const was = { n: h.n, run: h.run, last: h.last }, used = old ? old.n : h.n;
   let up = false;
   if (res === 'full') {
     h.run = (h.last === addDays(day, -1) && h.run > 0 ? h.run : 0) + 1;
@@ -139,13 +144,34 @@ function hangRecord(day, res) {
 function hangSetN(v) { const h = hangState(), t = h.days[todayKey()]; h.n = clamp(Math.round(v / 5) * 5, HANG.min, HANG.max); h.run = 0; if (t && t.was) { t.was.n = h.n; t.was.run = 0; } }
 function hangRunNow() { const h = hangState(); return h.run > 0 && (h.last === todayKey() || h.last === addDays(todayKey(), -1)) ? h.run : 0; }
 let hangEdit = false;
+const hangDur = sec => sec == null ? '?' : sec >= 60 ? Math.floor(sec / 60) + ' min ' + (sec % 60 ? sec % 60 + ' s' : '') : sec + ' s';
+const hangToday = () => hangState().rounds.filter(r => r.d === todayKey());
 function hangCard() {
-  const h = hangState(), t = h.days[todayKey()], run = hangRunNow();
-  const status = t ? (t.r === 'full' ? `Done today: all 3 full at ${t.n} s` : `Done today: cut short at ${t.n} s`) : `${run} of ${HANG.need} full days in a row`;
+  const h = hangState(), t = h.days[todayKey()], run = hangRunNow(), R = hangToday();
+  const tot = R.reduce((a, r) => a + (r.sec || 0), 0);
+  const status = t ? `Today: ${R.length} round${R.length > 1 ? 's' : ''}, ${hangDur(tot).trim()} in total · ${t.r === 'full' ? 'full day' : 'not a full day yet'}` : `${run} of ${HANG.need} full days in a row`;
+  const list = R.length ? `<ul class="list" style="margin:10px 0 0;font-size:13px">${R.map((r, i) => `<li><span>Round ${i + 1}${r.t ? ' · ' + esc(r.t) : ''}</span><span class="muted">${HANG.sets} × ${r.n} s · ${r.r === 'full' ? 'all 3 full' : 'cut short'}</span></li>`).join('')}</ul>` : '';
   return `<div class="card hang" style="margin:12px 16px 0"><div style="display:flex;align-items:center;gap:14px">${pic('dead-hang')}<div class="info" style="min-width:0"><b>Daily dead hang</b><span class="a">${HANG.sets} × ${h.n} s</span><em>${status}</em></div>
-    <button class="chk" data-act="hangInfo" aria-pressed="${!!t}" aria-label="${t ? 'Done today' : 'Not done yet today'}" style="flex:none"><span>${ICON.check}</span></button></div>
-    <div class="frow" style="margin-top:10px"><button class="btn sm" data-act="hangGo" style="flex:1">${t ? 'Hang again' : 'Start'}</button><button class="btn sm ghost" data-act="hangEdit" style="flex:none" aria-expanded="${hangEdit}">Change time</button></div>
+    <button class="chk" data-act="hangInfo" aria-pressed="${!!t}" aria-label="${t ? 'Done today' : 'Not done yet today'}" style="flex:none"><span>${ICON.check}</span></button></div>${list}
+    <div class="frow" style="margin-top:10px"><button class="btn sm" data-act="hangGo" style="flex:1">${t ? 'Do it again' : 'Start'}</button><a class="btn sm ghost" href="#hang" style="flex:none">History</a><button class="btn sm ghost" data-act="hangEdit" style="flex:none" aria-expanded="${hangEdit}">Time</button></div>
     ${hangEdit ? `<div class="step" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px"><button class="btn sm ghost" data-act="hangN" data-v="-5" aria-label="5 seconds less">−5 s</button><b style="font-size:18px">${h.n} s</b><button class="btn sm ghost" data-act="hangN" data-v="5" aria-label="5 seconds more">+5 s</button></div><p class="muted" style="font-size:12px;margin-top:6px;text-align:center">Changing the time starts the count of full days again.</p>` : ''}</div>`;
+}
+/* Dead hang history: rounds and hang time per day (last 14 days) and per week (last 8 weeks). */
+function vHang() {
+  const h = hangState(), t = todayKey(), byDay = {};
+  h.rounds.forEach(r => { const o = byDay[r.d] = byDay[r.d] || { n: 0, sec: 0, full: false }; o.n++; o.sec += r.sec || 0; o.full = o.full || r.r === 'full'; });
+  const days = Array.from({ length: 14 }, (_, i) => addDays(t, -i));
+  const dMax = Math.max(1, ...days.map(d => (byDay[d] || {}).sec || 0));
+  const wkStart = k => addDays(k, -((dateOf(k).getDay() + 6) % 7)); /* weeks start on Monday */
+  const weeks = Array.from({ length: 8 }, (_, i) => addDays(wkStart(t), -7 * i));
+  const wk = weeks.map(w => { let n = 0, sec = 0; for (let i = 0; i < 7; i++) { const o = byDay[addDays(w, i)]; if (o) { n += o.n; sec += o.sec; } } return { w, n, sec }; });
+  const wMax = Math.max(1, ...wk.map(x => x.sec));
+  const bar = (v, m) => `<div style="height:8px;border-radius:4px;background:var(--soft);margin-top:4px"><div style="height:8px;border-radius:4px;background:var(--acc);width:${Math.round(100 * v / m)}%"></div></div>`;
+  const total = h.rounds.reduce((a, r) => a + (r.sec || 0), 0);
+  return topBar() + `<header class="hero"><span class="tag">Daily dead hang</span><h1 class="sm">${HANG.sets} × ${h.n} s</h1><p class="sub">${h.rounds.length} rounds so far · ${hangDur(total).trim()} of hanging · ${hangRunNow()} of ${HANG.need} full days in a row</p></header>
+    <div class="card" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">Last 14 days</h3><ul class="list">${days.map(d => { const o = byDay[d]; return `<li style="display:block"><div style="display:flex;justify-content:space-between"><span>${d === t ? 'Today' : nice(d)}</span><span class="muted">${o ? `${o.n} round${o.n > 1 ? 's' : ''} · ${hangDur(o.sec).trim()}${o.full ? ' · full day' : ''}` : '—'}</span></div>${o ? bar(o.sec, dMax) : ''}</li>`; }).join('')}</ul></div>
+    <div class="card" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">Per week</h3><ul class="list">${wk.map(x => `<li style="display:block"><div style="display:flex;justify-content:space-between"><span>Week of ${nice(x.w)}</span><span class="muted">${x.n ? `${x.n} round${x.n > 1 ? 's' : ''} · ${hangDur(x.sec).trim()}` : '—'}</span></div>${x.n ? bar(x.sec, wMax) : ''}</li>`).join('')}</ul>
+    <p class="muted" style="font-size:12px;margin-top:8px">Hang time is what the timer measured. Rounds saved before this version count 3 × the time when all 3 were full.</p></div>`;
 }
 function hangStart() {
   const h = hangState(), it = { id: 'dead-hang', type: 'hold', side: false, sets: HANG.sets, reps: 0, hold: h.n, step: 0, sess: 'hang' };
@@ -866,7 +892,7 @@ function pSpeak() {
   P.told[q.ii] = true; say(describe(q, first));
 }
 function pGo(ph) {
-  const q = P.Q[P.i]; P.phase = ph; P.paused = false;
+  const q = P.Q[P.i]; P.phase = ph; P.paused = false; P.cd = false;
   P.left = ph === 'ready' ? S.ready : ph === 'rest' ? (P.meta.rest || S.rest) : ph === 'switch' ? 5 : (q.it.type === 'reps' ? 0 : q.it.hold);
   P.end = Date.now() + P.left * 1000; P.last = P.left;
   if (ph === 'ready' || ph === 'rest' || ph === 'switch') pSpeak();
@@ -879,7 +905,7 @@ function pLog(full) {
   const ok = q.it.type === 'reps' ? full && el >= Math.max(4, q.it.reps * 1.2) : (full ? true : el >= q.it.hold * 0.8);
   if (ok) P.ok[q.ii] = (P.ok[q.ii] || 0) + 1;
   P.done[q.ii] = P.done[q.ii] || 0;
-  if (P.meta.kind === 'hang') { P.done[q.ii]++; return; }
+  if (P.meta.kind === 'hang') { P.done[q.ii]++; P.hangSec = (P.hangSec || 0) + (full ? q.it.hold : Math.min(q.it.hold, Math.round(el))); return; }
   if (q.it.type === 'reps' && ok) addLog(q.it.id, P.reps, 'r', q.set);
   if (S.load[q.it.id] && S.logs.length) { const l = S.logs[S.logs.length - 1]; if (l.ex === q.it.id && l.d === todayKey()) l.kg = S.load[q.it.id]; }
   else { const held = full ? q.it.hold : Math.round((Date.now() - P.workStart) / 1000); if (held >= 3) addLog(q.it.id, held, 's', q.set); }
@@ -961,8 +987,8 @@ function pDraw() {
   if (P.phase === 'fin' && P.meta.kind === 'hang') {
     const h = hangState(), t = h.days[todayKey()], n = P.Q[0].it.hold, all = (P.ok[0] || 0) >= HANG.sets;
     el.innerHTML = `<div class="fin" style="display:block"><div class="big">Dead hang done</div><p class="muted">${HANG.sets} × ${n} s</p>
-      ${P.hangRes ? `<p class="ok" style="font-size:18px">${P.hangUp ? `Well done! 4 full days in a row. From now on: ${HANG.sets} × ${h.n} s.` : P.hangRes === 'full' ? `Saved: all 3 full. ${hangRunNow()} of ${HANG.need} full days in a row.` : `Saved: cut short. You stay at ${h.n} s and the count starts again.`}</p>`
-        : `<div class="rate"><b>How did it go?</b><p class="muted" style="margin:4px 0 8px">${t ? 'You already saved a result today. Your new answer replaces it.' : all ? 'The timer ran to the end of all 3 hangs.' : 'Some hangs were skipped or stopped early.'}</p></div><button class="btn" data-act="phang" data-v="full" style="margin-top:12px">All 3 full</button><button class="btn ghost" data-act="phang" data-v="short" style="margin-top:12px">Cut short</button>`}
+      ${P.hangRes ? `<p class="ok" style="font-size:18px">${P.hangUp ? `Well done! 4 full days in a row. From now on: ${HANG.sets} × ${h.n} s.` : P.hangRes === 'full' ? `Saved: all 3 full. ${hangRunNow()} of ${HANG.need} full days in a row.` : t && t.r === 'full' ? `Saved: cut short. Today still counts as a full day.` : `Saved: cut short. You stay at ${h.n} s. One round with all 3 full today makes it a full day.`}</p>`
+        : `<div class="rate"><b>How did it go?</b><p class="muted" style="margin:4px 0 8px">${t ? `This is round ${hangToday().length + 1} today. Every round is saved. ` : ''}${all ? 'The timer ran to the end of all 3 hangs.' : 'Some hangs were skipped or stopped early.'}</p></div><button class="btn" data-act="phang" data-v="full" style="margin-top:12px">All 3 full</button><button class="btn ghost" data-act="phang" data-v="short" style="margin-top:12px">Cut short</button>`}
       ${P.hangRes ? '<button class="btn" data-act="pclose" style="margin-top:20px">Close</button>' : '<button class="btn sm ghost" data-act="pclose" style="margin:20px auto 0">Close without saving</button>'}</div>`;
     return;
   }
@@ -977,7 +1003,7 @@ function pDraw() {
   const q = P.Q[P.i], show = P.phase === 'rest' || P.phase === 'ready' ? q : q, e = BY[show.it.id];
   const nx = P.Q.slice(P.i + 1).find(x => x.ii !== q.ii) || null;
   const isReps = P.phase === 'work' && q.it.type === 'reps';
-  const label = P.paused ? 'PAUSED' : { ready: 'GET READY', rest: 'REST · NEXT UP', switch: 'SWITCH SIDES', work: q.it.sess === 'warm' ? 'WARM-UP' : q.it.sess === 'cool' ? 'COOL-DOWN' : '' }[P.phase];
+  const label = P.paused ? 'PAUSED' : P.cd ? 'STARTING IN' : { ready: 'GET READY', rest: 'REST · NEXT UP', switch: 'SWITCH SIDES', work: q.it.sess === 'warm' ? 'WARM-UP' : q.it.sess === 'cool' ? 'COOL-DOWN' : '' }[P.phase];
   const big = isReps ? '×' + P.reps : fmtT(P.left);
   const pz = `<button data-act="ppause" aria-label="${P.paused ? 'Resume' : 'Pause'}">${P.paused ? ICON.play : ICON.pause}</button>`;
   const ctrl = P.phase === 'rest' || P.phase === 'switch' || P.phase === 'ready'
@@ -998,7 +1024,7 @@ $('player').addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || !P) return;
   const a = b.dataset.act;
   if (a === 'pclose') pClose();
-  else if (a === 'phang') { if (!P.hangRes) { P.hangRes = b.dataset.v === 'full' ? 'full' : 'short'; P.hangUp = hangRecord(todayKey(), P.hangRes); save(); } pDraw(); }
+  else if (a === 'phang') { if (!P.hangRes) { P.hangRes = b.dataset.v === 'full' ? 'full' : 'short'; const nw = new Date(); P.hangUp = hangRecord(todayKey(), P.hangRes, { t: pad(nw.getHours()) + ':' + pad(nw.getMinutes()), n: P.Q[0].it.hold, r: P.hangRes, sec: P.hangSec || 0 }); save(); } pDraw(); }
   else if (a === 'prev') { P.rev[b.dataset.ii] = !P.rev[b.dataset.ii]; pDraw(); }
   else if (a === 'predo') { const items = P.Q.reduce((x, q) => (x[q.ii] = q.it, x), []), redo = Object.keys(P.rev).filter(ii => !P.rev[ii]).map(ii => items[ii]), meta = P.meta; pSave(); P = null; startPlayer(redo, meta); }
   else if (a === 'pvid' || a === 'video') openVideo(b.dataset.id || P.Q[P.i].it.id);
@@ -1006,7 +1032,11 @@ $('player').addEventListener('click', ev => {
   else if (a === 'peffort') { P.effort = +b.dataset.v; rateEffort(P.effort); pDraw(); }
   else if (a === 'ppause') pPause(!P.paused);
   else if (a === 'padd') { P.end += 10000; P.left += 10; pDraw(); }
-  else if (a === 'pskip') pNext(true);
+  else if (a === 'pskip') {
+    /* Skipping a rest or a side switch runs a short 3, 2, 1 first. A second press starts straight away. */
+    if ((P.phase === 'rest' || P.phase === 'switch') && !P.cd && P.left > 3) { P.paused = false; P.cd = true; P.left = 3; P.end = Date.now() + 3000; P.last = -1; pDraw(); }
+    else pNext(true);
+  }
   else if (a === 'pdone') pNext(false);
   else if (a === 'psay') { const q = P.Q[P.i]; if (S.voice !== 'On' || S.sound !== 'On') toast(describe(q, true)); else say(describe(q, true)); }
   else if (a === 'pkg') { const e = BY[P.Q[P.i].it.id]; S.load[e.id] = Math.max(0, (S.load[e.id] || 0) + loadStep(e) * +b.dataset.v); if (!S.load[e.id]) delete S.load[e.id]; save(); $('pkgv').textContent = (S.load[e.id] || 0) + ' kg'; }
@@ -1130,7 +1160,7 @@ function buildFocus() {
 }
 
 /* ---------- draw & routing ---------- */
-const VIEWS = { checkin: vCheckin, today: vToday, plan: vPlan, focus: vFocus, goals: vGoals, progress: vProgress, more: vMore, timer: vTimer, weight: vWeight, reminders: vReminders, martial: vMartial, library: vLibrary, setup: vSetup, routines: vRoutines, photos: vPhotos };
+const VIEWS = { checkin: vCheckin, today: vToday, plan: vPlan, focus: vFocus, goals: vGoals, progress: vProgress, more: vMore, timer: vTimer, weight: vWeight, reminders: vReminders, martial: vMartial, library: vLibrary, setup: vSetup, routines: vRoutines, photos: vPhotos, hang: vHang };
 function draw() {
   rollover();
   $('go').hidden = true;
