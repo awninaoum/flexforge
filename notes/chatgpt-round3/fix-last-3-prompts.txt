@@ -1,0 +1,19 @@
+FLEXFORGE - last 3 pictures to fix
+==================================
+Best tool for this: Gemini (gemini.google.com, image editing) or ChatGPT image EDITING.
+Editing an existing picture works better than making a new one, because the woman and style stay the same.
+
+For each one: open a new chat, attach the "current-..." picture from this folder, paste its prompt,
+and save the result in this folder with the file name given.
+
+1) Attach current-childs-pose-walkouts.jpg
+Edit this picture. Keep the LEFT panel exactly as it is. Change only the RIGHT panel: she stays sitting back on her heels in child's pose, but both hands have walked far to HER LEFT side on the floor, so seen from above her body makes a curved banana shape and she feels a stretch along her right side. Same woman, same outfit, same style, pure white background, no text.
+Save as: childs-pose-walkouts.jpg
+
+2) Attach current-german-hang.jpg
+Edit this picture. Keep the LEFT panel (hanging from the bar with knees tucked). Change only the RIGHT panel to the "German hang" (skin the cat): she still holds the bar with both hands, but her body has rotated backwards THROUGH her arms, so her arms are stretched BEHIND her back and her shoulders are behind her, her body hangs below the bar facing the floor, legs pointing down toward the floor, slightly bent at the hips. Hands stay on the bar. Same woman, outfit and style, pure white background, no text.
+Save as: german-hang.jpg
+
+3) Attach current-standing-scapular-retraction-w-squeeze.jpg
+Edit this picture. Change it to a SIDE view of the same woman. LEFT panel: arms straight out in front at shoulder height, no weights. RIGHT panel: elbows bent and pulled straight BACK past her ribs, hands at chest height, chest proud, shoulder blades clearly squeezed together (like rowing without a weight). Same woman, outfit and style, pure white background, no text.
+Save as: standing-scapular-retraction-w-squeeze.jpg

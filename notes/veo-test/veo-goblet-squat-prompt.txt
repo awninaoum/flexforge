@@ -1,0 +1,15 @@
+FLEXFORGE – VEO TEST: GOBLET SQUAT (one exercise)
+
+Where: Google Flow (labs.google/flow) -> new project -> "Frames to Video", model Veo 3.1 (Fast is fine for a test), 16:9, 8 seconds.
+
+Upload:
+  First frame: goblet-squat-1-standing.jpg
+  Last frame:  goblet-squat-1-standing.jpg  (the SAME picture, so the clip loops seamlessly)
+If Flow won't take the same picture twice, use goblet-squat-2-bottom.jpg as the last frame and ask for "squat down only" instead.
+
+PROMPT (paste as is):
+Flat 2D vector illustration, exactly matching the style, colours and character of the reference frame: a woman with a brown ponytail, orange tank top, dark navy leggings and grey trainers, holding one dumbbell vertically against her chest with both hands, plain off-white background with a soft floor shadow. She performs two slow, controlled goblet squats on the spot: pushes her hips back and bends her knees, lowering until her thighs are parallel to the floor, chest up, elbows inside the knees, heels flat; pauses for half a second at the bottom; then drives back up to standing tall. Smooth, even tempo, about 3 seconds per rep. Side view, fixed camera, no zoom, no pan, no cuts. Her feet stay planted in the same spot the whole time. No text, no logos, no extra people, no background change. Silent, no music, no voice.
+
+Tips:
+- Generate 2–4 versions and pick the cleanest (watch the hands and dumbbell – that's where AI video usually glitches).
+- Download as MP4 and drop it in Excercises\Images (name it goblet-squat.mp4). I'll trim it to a clean loop and wire it into the app.

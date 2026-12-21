@@ -1,0 +1,16 @@
+FLEXFORGE – VEO TEST 2: GOBLET SQUAT (deeper squat)
+
+Where: Google Flow -> same project -> "Frames to Video".
+Model: Veo 3.1 (the full / Quality model, not Lite) – it follows body-position instructions more closely. 16:9, 8 seconds, 2 outputs.
+First frame: goblet-squat-1-standing.jpg
+Last frame:  goblet-squat-1-standing.jpg   (same picture again, so it loops)
+
+PROMPT (paste as is):
+Flat 2D vector illustration matching the reference frame exactly: the same woman, brown ponytail, orange tank top, dark navy leggings, grey trainers, holding one dumbbell vertically against her chest with both hands, plain white background, soft floor shadow, side view, fixed camera, no zoom, no pan, no cuts.
+She performs exactly TWO slow, full-depth goblet squats, about 4 seconds each: she sits straight down between her heels until her hips are clearly BELOW her knees – a deep, ass-to-grass squat, with her thighs angled downward and her hips only a hand's width above the floor. At the bottom: heels stay flat on the floor, chest stays up and proud, elbows touch the inside of her knees, knees travel forward over her toes. She holds the deep bottom position for one full second, then drives back up to standing tall, fully straightening her hips and knees. Smooth, even, controlled tempo; no bouncing.
+Her feet stay planted in exactly the same spot the whole time; the dumbbell stays against her chest in both hands. No text, no logos, no extra people, no background change. Silent, no music, no voice.
+
+AVOID (paste into the negative / "avoid" box if Flow shows one, otherwise skip):
+half squat, shallow squat, thighs parallel at the bottom, heels lifting, leaning forward, rounded back, dumbbell moving away from chest, hands changing shape, feet sliding, camera movement.
+
+Pick the clip where the bottom position is lowest AND the hands/dumbbell look clean. Download as goblet-squat-v2.mp4 into the veo-test folder.

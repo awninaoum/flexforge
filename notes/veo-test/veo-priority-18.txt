@@ -1,0 +1,34 @@
+FLEXFORGE – VEO PRIORITY LIST (18 clips, ~180 credits on Veo 3.1 Lite; keeps ~4 clips spare for retries)
+
+These are the moves that are hardest to understand from two still pictures, and that don't have a video clip in the app yet.
+The first frame for each one is in the "frames" folder (same number). Use the SAME picture as first AND last frame so each clip loops.
+
+HOW, for every clip:
+1. Flow -> your project -> "Frames to Video" -> Veo 3.1 Lite, 16:9, 8 s, 1 output.
+2. First frame + Last frame: frames\NN-<name>-start.jpg
+3. Paste the STYLE line below, then the exercise line, as ONE prompt.
+4. Download, rename to <name>.mp4 (e.g. dumbbell-snatch.mp4), save in this veo-test folder.
+
+STYLE LINE (start every prompt with this):
+Flat 2D vector illustration matching the reference frame exactly: the same woman, brown ponytail, orange tank top, dark navy leggings, grey trainers, plain white background, soft floor shadow, side view, fixed camera, no zoom, no pan, no cuts, no text, no extra people, silent. She returns to exactly the starting pose at the end.
+
+01 dumbbell-snatch: She explosively extends hips and knees, pulls the dumbbell close up the body with one hand and punches it straight overhead in one fast motion, catching it with a locked arm in a quarter squat, stands tall, then lowers it back to the floor between her feet. Two reps, smooth.
+02 barbell-hang-power-clean: From standing with the bar at mid-thigh, she hinges slightly, then jumps the hips forward, shrugs and pulls the bar up close to her body, quickly flips her elbows forward to catch the bar on the front of her shoulders in a quarter squat, stands tall, then lowers the bar back to mid-thigh. Two reps.
+03 dumbbell-swing: Holding one dumbbell with both hands, she hinges at the hips sending it back between her legs, then snaps her hips forward so the dumbbell floats up to chest height with straight arms, then swings back down. Hips do the work, arms stay straight. Three swings.
+04 dumbbell-thruster: Dumbbell held at her chest, she squats down to parallel, then drives up and in the same motion presses the dumbbell straight overhead with locked arms, then brings it back to her chest. Two reps.
+05 dive-bomber-hindu-push-up: From downward dog, she bends her elbows and swoops her chest forward low along the floor like diving under a fence, ends in an upward dog with arms straight and chest open, then pushes back to downward dog. Two reps.
+06 hindu-squat: Arms forward, she squats down onto the balls of her feet with heels lifting, while swinging both arms down and back behind her, then rises up swinging the arms forward to shoulder height. Fluid, rhythmic, three reps.
+07 bear-crawl: On hands and feet with knees hovering a few centimetres off the floor and back flat, she crawls forward two steps (opposite hand and foot together) and then back two steps to the start. Knees never touch the floor; hips stay low and level.
+08 mountain-climbers: In a high plank with a straight body, she drives one knee toward her chest, then quickly switches legs in a running rhythm. Hips stay level, shoulders over the hands. Steady pace, about eight switches.
+09 crab-walk: Sitting with hands behind her and feet flat, she lifts her hips into a reverse tabletop and walks two steps forward on hands and feet, then two steps back. Hips stay lifted, chest open.
+10 front-switches: In a low bear stance (hands and feet on the floor, knees hovering), she jumps and switches her feet forward and back in a scissor motion, landing softly, hands staying on the floor. Four quick switches.
+11 worlds-greatest-stretch: From a deep lunge with both hands on the floor inside the front foot, she drops the inside elbow toward the front ankle, then rotates her chest open and reaches that arm straight up to the ceiling, following the hand with her eyes, then returns the hand to the floor.
+12 sprawl: From a fighting stance with hands up, she quickly drops her hands to the floor and shoots both legs straight back and wide, hips dropping all the way to the floor, chest up; then snaps her legs back under her and returns to the fighting stance. Two reps.
+13 bridge-and-roll-upa: Lying on her back on a mat, knees bent, feet flat, she bridges her hips high and rolls over one shoulder, looking over that shoulder, ending up on her knees in a turned position, then lies back down to the start.
+14 reverse-shrimp: Lying on her side on a mat in a C shape, she pushes with her bottom foot and drives her hips forward toward her hands, moving her body backward along the mat, then curls back into the C shape. Two reps.
+15 guard-leg-circles: Lying on her back on a mat, hands on her chest, she lifts both bent legs and draws slow big circles with her knees and feet as if keeping an opponent away, hips lifting slightly and turning with each circle.
+16 jefferson-curl: Standing on a bench holding a dumbbell, she slowly tucks her chin and rolls her spine down one vertebra at a time, head toward her knees, until the dumbbell hangs below the top of the bench beside her toes, then slowly rolls back up to standing tall. One slow rep.
+17 prone-scorpion-big-circles: Lying face down on a mat, arms out in a T, she bends one knee and swings that leg up and over the other leg toward the opposite hand, hips rotating while the chest stays down, then returns. Then the other leg.
+18 standing-hip-cars-knee-circles: Standing tall with hands on hips, she lifts one knee to hip height in front, then slowly opens it out to the side, rotates it back behind her and lowers it, drawing a big controlled circle with the knee. Standing leg stays straight and still.
+
+After download, tell Claude; each clip is checked for hand/limb glitches and loop, then cropped and added to the app the same way as the goblet squat.

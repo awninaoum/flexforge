@@ -1,0 +1,74 @@
+FLEXFORGE HANDOVER (20 Dec 2026)
+
+WHAT FLEXFORGE IS
+A phone-first home workout and splits web app for awni. It is plain HTML/JS with no build step and works offline as a PWA.
+Goals: 180-degree splits (front and middle), freestanding handstand, pull-ups, Nordic curl. The emphasis is on tendons, isometric holds and splits.
+
+TWO COPIES EXIST. DON'T MIX THEM UP.
+1. MAIN APP (the real one) is in the PC folder
+   D:\Drive\My Drive\Personal\Sport\Exercises - Flexforge app (Dec 2026)\Flexforge\   (moved here from OneDrive Desktop\Temporary\Excercises on 21 Dec 2026)
+   Files:
+   - index.html, app.js (UI, player, video pop-up, progress)
+   - library.js (all the data)
+   - prompts.js
+   - sw.js (offline cache)
+   - manifest.json, icons
+   - images\ (493 exercise pictures)
+   - videos\ (Veo loops)
+   - veo-test\ (Veo prompts and frames)
+   - chatgpt-round3\ (picture fixes)
+   - README.txt, TODO.md
+   To run on the PC, double-click index.html. On the phone, README says "open the Flexforge link from Claude". Where that link is hosted is not recorded in the folder, so ask awni. If the phone uses a hosted copy, the changed files below have to be uploaded there too.
+2. PREVIEW/SAMPLE (older) is in the Claude project at /mnt/project-files/app/index.html (one file, about 105 KB, last changed 19 Dec). It is published as the artifact "Flexforge preview" by the thread "Build splits and home workout app". Its contents:
+   - the goblet squat Gemini start/end images (img/goblet-squat-start.jpg / -end.jpg), cross-faded. awni approved this style ("good", 16 Dec).
+   - a Library candidates section: the 3 Shaolin videos, the 200-squats entry with its moves, plus Copenhagen plank, hip flexor lifts, wrist prep, L-sit, and tibialis/calf raises.
+   It does not have the 493-exercise library or the video fixes.
+
+LIBRARY.JS STRUCTURE (main app)
+- EXERCISES_CSV has 493 exercises. Columns: id, name, category, muscles, type, sets, reps, hold, side, level, session (am/pm), equipment, image, met. Keep ids stable because logs depend on them.
+- Categories: Hip mobility, Splits & flexibility, Spine & nerve glides, Upper back & posture, Neck, Shoulders & scapula, Push, Pull, Core, Glutes, Quads & knees, Hamstrings & posterior chain, Adductors & inner thigh, Lower leg/ankles & feet, Grip/wrists & forearms, Isometric holds, Tendons, Skills, Power/speed & conditioning, Boxing, Jiu-jitsu.
+- PHASES is a 16-week plan in 4 phases of 4 weeks:
+  1. Repair (weak links: neck, shoulders, glutes, thighs, back, hips)
+  2. Build
+  3. Strength + tendons
+  4. Power + speed
+- WEEK has 7 day types (Lower A, Upper A, Core + tendons, Lower B, Upper B, Skills + power, Recovery). Each day has an AM session (mobility + splits) and a PM session (strength, isometrics, tendons). The app picks exercises from category slots and rotates them, so a given day's list varies. AM and PM can be merged.
+- SPLIT_FOCUS sets front vs middle split keywords. PHASE_TESTS are the gates to the next phase. GOALS are step progressions for splits, handstand, pull-ups and Nordic.
+- MODULES: Boxing (ready, round timer), Jiu-jitsu (ready, 5 solo sessions plus guidelines), Taekwondo (planned).
+- ROUTINES are quick routines (wake-up, posture, desk, sleep, hips, splits express, back/hamstrings). WARMUP and COOLDOWN are added automatically to PM/merged sessions.
+- LOOPS: our own Veo clips shown instead of the pictures. Done so far: goblet-squat, dumbbell-snatch (videos\*.mp4).
+- VIDEOS: an optional "Watch how" clip per exercise, played in an in-app pop-up (YouTube nocookie embed or Facebook plugin). Format: 'id': [url, startSec, endSec].
+- NORMS: research norms for the "How you compare" card.
+
+CURRENT SW.JS VERSION: ff-19 (bumped today from ff-18 because library.js changed).
+
+CHANGES MADE TODAY (20 Dec), SAVED ON THE PC
+- Problem: in Day 1 AM (mobility + splits, starting with wide frog), clips wouldn't open, sphinx pose showed the wrong video, and clips weren't trimmed to the exercise.
+- Cause: 24 Facebook reels block playback inside other apps ("content owned by someone else", usually music). 2 YouTube videos were deleted. Many exercises pointed at long multi-exercise reels with no start/end times.
+- Fix in library.js VIDEOS:
+  - 207 exercises now use a short (mostly under 3 minutes), single-exercise YouTube video. Each one was checked as embeddable (YouTube oEmbed returns 200). That includes wide-frog (P9np6qXl3Ko), sphinx-pose (KWi1YgyxDaQ), frog-stretch, the 90/90 variants, pigeon, couch stretch and butterfly.
+  - 170 exercises had no good match, so their link was removed. The app shows "Find on YouTube" (a search) for those.
+  - 31 already-trimmed clips and the dedicated YouTube tutorials picked on 18 Dec were kept.
+- Backup of the previous file: Flexforge\library-backup-2026-12-20.js
+- Not yet pushed: the hosted phone copy, if there is one, still has the old library.js and sw.js.
+- How to test embeddability:
+  - Facebook: load https://www.facebook.com/plugins/video.php?href=<reel url>&show_text=false top-level (or in an iframe with referrerpolicy=no-referrer) and look for "can't be embedded".
+  - YouTube: https://www.youtube.com/oembed?format=json&url=... returns 200 if embeddable.
+
+DECISIONS MADE
+- Pictures: Gemini start/end images. Flat vector woman, brown ponytail, orange top, dark navy leggings, grey trainers, white background, side view. Files are images\<name>-start.jpg / -end.jpg (or one wide picture), cross-faded in the app. All 492 or so are made.
+- No cut-out clips from other people's videos. Our own animated loops come from Google Flow / Veo 3.1 Lite (Frames to Video, same frame first and last so it loops, 8 s, 16:9). Keep Veo's sound (18 Dec).
+- awni chose option 2 (19 Dec): Claude makes the exercise videos in Google Flow on awni's PC, one exercise at a time.
+- AM session = mobility + splits, PM session = strength + isometrics + tendons, with a merge option.
+- The app does not auto-mark sets done. You tick what you finished at the end (18 Dec). Unfinished work carries over to the next day.
+- No automatic weekly increase within a phase for now ("see how it goes").
+- Categorise by what each exercise trains, not by awni's WhatsApp labels.
+- MadFit-style home exercises are OK as a reference.
+
+OPEN REQUESTS / TO-DO
+1. Google Flow videos: awni needs to say which exercise to start with. About 20 Flow credits are left until they reset on 7 Jan, so that is about 2 clips. The priority list is veo-test\veo-priority-18.txt (02 barbell hang power clean onward; 01 snatch is done). My suggestion was the Day 1 splits moves that now have no clip.
+2. Pictures: fix the last 3 with Gemini edits (prompts in chatgpt-round3\fix-last-3-prompts.txt): childs-pose-walkouts, german-hang, standing-scapular-retraction-w-squeeze. side-lying-clamshell also has a grey background on its right panel.
+3. awni to do: start using the app on the phone, enter age/sex on the check-in screen and do the first check-in test, log the first split depth, and save a backup file to the Exercises folder every few weeks for a progress report.
+4. Ideas not built yet (only if awni asks): phone notification for the weekly split measurement, small automatic weekly increase, saved custom workouts, challenges/badges, hourly movement-break reminders. Parked: Google Fit / Health Connect sync, skeleton-morph animation.
+5. Exercise research: the research from awni's other account is already in the Excercises folder (Exercise video catalog.csv/.md/.xlsx, gemini-exercise-list.txt) and in the 493-exercise library, so it is no longer pending.
+6. Possibly re-check that the 170 exercises without a clip are OK as "Find on YouTube", or source better clips for the most-used ones.
