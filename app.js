@@ -111,7 +111,7 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
-const APPV = 'ff-31';
+const APPV = 'ff-32';
 /* Daily dead hang: 3 hangs of n seconds, 60 s rest. Every round is kept in S.hang.rounds ({ d, t, n, r, sec }).
    A day is a full day when any of its rounds was "All 3 full". 4 full days in a row add 5 s and start the count again.
    A day with only cut-short rounds keeps n and resets the count. A missed day breaks the row, so it never raises n.

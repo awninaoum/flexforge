@@ -516,6 +516,11 @@ chest-to-wall-underbalance-shift,Chest-to-wall underbalance shift,Skills,"Should
 prayer-press,Prayer press (palms together isometric),Isometric holds,"Chest, front shoulders, triceps",hold,3,,10,0,1,pm,none,,3
 sanchin-stance-hold,Sanchin stance tension hold,Isometric holds,"Whole-body tension, tendons",hold,3,,30,0,1,pm,none,,3.5
 tai-sabaki-footwork,Tai sabaki footwork (solo judo turns),"Lower leg, ankles & feet","Feet, ankles, hips, balance",reps,3,10,,0,1,pm,none,,4
+quarter-squat-hold,Quarter-squat hold (Bruce Lee),Tendons,"Quads, patellar tendon",hold,3,,10,0,1,pm,none,,3.5
+morning-full-body-tensing,Morning full-body tensing (Bruce Lee),Tendons,"Legs, abs, whole-body tension",hold,3,,10,0,1,any,none,,2
+tree-uprooting-embrace,Tree-uprooting embrace (Shaolin hold),Isometric holds,"Chest, arms, upper back, core",hold,3,,25,0,1,pm,none,,3
+twin-lock-forearm-press,Twin lock forearm press (Shaolin hold),Isometric holds,"Forearms, wrists, chest, shoulders",hold,3,,20,0,1,pm,none,,3
+iron-hand-towel-press,Iron hand towel press (Shaolin hold),Tendons,"Hands, fingers, wrists, forearms",hold,2,,20,1,1,pm,none,,2.5
 `;
 
 /* ------------------------------------------------------------------
@@ -683,7 +688,7 @@ const EQUIPMENT = ['dumbbell', 'resistance band', 'pull-up bar', 'box or bench',
    Add or edit freely: ids must exist in EXERCISES_CSV. */
 const ROUTINES = [
   { id: 'wake-up', name: 'Wake up', desc: 'Get the joints moving after sleep', hold: 30,
-    ex: ['cat-cow', 'arm-circles', 'standing-hip-cars-knee-circles', 'worlds-greatest-stretch', 'downward-dog', 'squat-to-stand', 'standing-forward-bend'] },
+    ex: ['morning-full-body-tensing', 'cat-cow', 'arm-circles', 'standing-hip-cars-knee-circles', 'worlds-greatest-stretch', 'downward-dog', 'squat-to-stand', 'standing-forward-bend'] },
   { id: 'posture', name: 'Posture reset', desc: 'Open the chest, wake up the upper back', hold: 30,
     ex: ['chin-tucks', 'kneeling-thread-the-needle', 'prone-t-pose-stretch', 'superman-hold', 'sphinx-pose', 'kneeling-t-spine-open-book-rotation', 'puppy-pose'] },
   { id: 'desk', name: 'Desk neck and back', desc: 'After long hours at the computer', hold: 30,
@@ -1227,6 +1232,11 @@ const VIDEOS = {
   'prayer-press': ['https://www.youtube.com/watch?v=VNbwmCBXNY0', 263, 313],
   'sanchin-stance-hold': ['https://www.youtube.com/watch?v=bxZHBq8P56Y', 495, 0],
   'tai-sabaki-footwork': ['https://www.youtube.com/watch?v=jGG2SKGB0NY', 0, 0],
+  /* 24 Dec 2026: 5 more from the Bruce Lee tendon document and the Shaolin holds video */
+  'quarter-squat-hold': ['https://www.youtube.com/shorts/mBeBJTy8jlg', 0, 0],
+  'tree-uprooting-embrace': ['https://www.youtube.com/watch?v=m3cwZmorg_8', 79, 175],
+  'twin-lock-forearm-press': ['https://www.youtube.com/watch?v=m3cwZmorg_8', 275, 356],
+  'iron-hand-towel-press': ['https://www.youtube.com/watch?v=m3cwZmorg_8', 356, 449],
 };
 
 /* Comparison with published norms (check-in card "How you compare").

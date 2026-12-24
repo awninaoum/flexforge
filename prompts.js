@@ -1995,6 +1995,26 @@ const POSES = {
 "tai-sabaki-footwork": [
 "standing in a relaxed judo stance, feet shoulder-width apart, knees slightly bent, hands up in front of her",
 "after stepping in with one foot and pivoting on it to turn her body half way round, hips low and knees bent, then she turns back the other way; alternate sides"
+],
+"quarter-squat-hold": [
+"standing tall, feet shoulder-width apart, arms forward at chest height",
+"bent only a quarter of the way down with knees slightly bent, pressing her feet hard into the floor, thighs squeezed as hard as she can and stomach braced, holding still at full effort"
+],
+"morning-full-body-tensing": [
+"lying on her back in bed or on a mat, legs straight and relaxed, arms by her sides",
+"lying still on her back, first tensing her whole legs as hard as she can for 5 seconds and letting go, then tensing her stomach as hard as she can for 5 seconds and letting go"
+],
+"tree-uprooting-embrace": [
+"standing in a slightly bent-knee stance with her arms held in a big circle in front of her chest, as if hugging a thick tree, hands clasping her forearms",
+"in the same stance squeezing her arms inward and up as hard as she can, as if pulling a tree out of the ground, chest and stomach tight, breathing slowly"
+],
+"twin-lock-forearm-press": [
+"standing tall with her forearms held upright in front of her chest, inner forearms touching, elbows bent, wrists straight",
+"standing tall pressing her inner forearms together as hard as she can in front of her chest, wrists straight, shoulders down, breathing slowly"
+],
+"iron-hand-towel-press": [
+"kneeling in front of a folded towel on the floor, one open hand resting on it with fingers spread wide",
+"pressing that open hand down into the folded towel as hard as she can, fingers spread and straight, wrist straight, then the other hand"
 ]
 };
 const POSE_STYLE = "Square 1:1 image in exactly the same style as the reference picture: flat, clean vector illustration on a plain white background, the same woman (brown hair in a ponytail, orange tank top, dark navy leggings, grey trainers), full body in view, three-quarter side view, soft grey shadow on the floor, no text, no labels, no logos.";
