@@ -510,6 +510,12 @@ sprawl,Sprawl,Jiu-jitsu,"Hips, core, shoulders",reps,3,10,,0,1,pm,none,sprawl,8
 guard-leg-circles,Guard leg circles (guard retention),Jiu-jitsu,"Hip flexors, core, adductors",time,3,,30,0,1,pm,none,guard-leg-circles,5
 hip-heist,Hip heist (seated base switch),Jiu-jitsu,"Hips, core, shoulders",reps,3,8,,1,1,pm,none,hip-heist,6
 crab-walk,Crab walk,Jiu-jitsu,"Triceps, glutes, shoulders",time,3,,30,0,1,pm,none,crab-walk,6
+eight-count-bodybuilder-burpee,8-count bodybuilder burpee,"Power, speed & conditioning","Full body, conditioning",reps,3,8,,0,2,pm,none,,8
+90-degree-bar-hang,90-degree bar hang (flexed-arm hang),Pull,"Lats, biceps, grip",hold,3,,10,0,2,pm,pull-up bar,,4
+chest-to-wall-underbalance-shift,Chest-to-wall underbalance shift,Skills,"Shoulders, wrists, core",reps,3,5,,0,2,pm,wall,,4
+prayer-press,Prayer press (palms together isometric),Isometric holds,"Chest, front shoulders, triceps",hold,3,,10,0,1,pm,none,,3
+sanchin-stance-hold,Sanchin stance tension hold,Isometric holds,"Whole-body tension, tendons",hold,3,,30,0,1,pm,none,,3.5
+tai-sabaki-footwork,Tai sabaki footwork (solo judo turns),"Lower leg, ankles & feet","Feet, ankles, hips, balance",reps,3,10,,0,1,pm,none,,4
 `;
 
 /* ------------------------------------------------------------------
@@ -695,7 +701,7 @@ const ROUTINES = [
 /* ---------- WARM-UP AND COOL-DOWN ----------
    Added automatically to PM and merged sessions (switch off in Workout settings).
    The app picks `count` moves from each list, changing every day. */
-const WARMUP = { count: 4, hold: 30, ex: ['jumping-jacks', 'arm-circles', 'cat-cow', 'standing-hip-cars-knee-circles', 'worlds-greatest-stretch', 'squat-to-stand', 'caterpillar-inchworm', 'wrist-circles', 'bear-to-plank-shoulder-circles'] };
+const WARMUP = { count: 4, hold: 30, ex: ['jumping-jacks', 'arm-circles', 'cat-cow', 'standing-hip-cars-knee-circles', 'worlds-greatest-stretch', 'squat-to-stand', 'caterpillar-inchworm', 'wrist-circles', 'bear-to-plank-shoulder-circles', 'tai-sabaki-footwork'] };
 const COOLDOWN = { count: 3, hold: 30, ex: ['childs-pose', 'supine-knee-drop-twist', 'supine-figure-4-stretch', 'standing-forward-bend', 'puppy-pose', 'cobra-upward-dog', 'butterfly-stretch'] };
 
 /* Optional "Watch how" video for complex exercises. It plays INSIDE the app in a pop-up (YouTube or Facebook player).
@@ -1214,6 +1220,13 @@ const VIDEOS = {
   'front-split-blocks': ['https://www.youtube.com/shorts/oKDWRKjofuo', 0, 0],
   'dumbbell-bench-press': ['https://www.youtube.com/shorts/1V3vpcaxRYQ', 0, 0],
   'dumbbell-split-squat-hold': ['https://www.youtube.com/shorts/QJDXBIQdV7Y', 0, 0],
+  /* 24 Dec 2026: 6 new exercises from the 10 videos of 21 Dec (clips trimmed to the part that shows the exercise) */
+  'eight-count-bodybuilder-burpee': ['https://www.youtube.com/watch?v=gBA7yJdkuHU', 89, 0],
+  '90-degree-bar-hang': ['https://www.youtube.com/watch?v=P-GQ88YEos4', 309, 386],
+  'chest-to-wall-underbalance-shift': ['https://www.youtube.com/watch?v=J4_xd5pAurY', 35, 96],
+  'prayer-press': ['https://www.youtube.com/watch?v=VNbwmCBXNY0', 263, 313],
+  'sanchin-stance-hold': ['https://www.youtube.com/watch?v=bxZHBq8P56Y', 495, 0],
+  'tai-sabaki-footwork': ['https://www.youtube.com/watch?v=jGG2SKGB0NY', 0, 0],
 };
 
 /* Comparison with published norms (check-in card "How you compare").

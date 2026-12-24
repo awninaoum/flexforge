@@ -1971,6 +1971,30 @@ const POSES = {
 "crab-walk": [
 "in a reverse tabletop, hands behind her and feet flat, hips lifted",
 "moving forward, one hand and the opposite foot lifted mid-step, hips still high"
+],
+"eight-count-bodybuilder-burpee": [
+"standing tall, feet hip-width apart, arms by her sides",
+"lowered to the floor at the bottom of a push-up in the middle of the 8 counts: squat with hands down, jump the feet back to a plank, chest to the floor, push up, jump the feet wide, jump them together, jump the feet to the hands, stand up"
+],
+"90-degree-bar-hang": [
+"standing on a box under a pull-up bar, both hands on the bar with an overhand grip, elbows bent to 90 degrees",
+"hanging from the pull-up bar with her feet off the box and elbows held at 90 degrees, shoulders pulled down and back, body still, trying to pull higher without moving"
+],
+"chest-to-wall-underbalance-shift": [
+"in a chest-to-wall handstand with her hands about two feet from the wall, body straight in a slight hollow, toes resting on the wall",
+"in the same handstand with her shoulders and hips shifted slowly forward over her fingers until her toes go light and leave the wall, then she shifts back until the toes touch the wall again"
+],
+"prayer-press": [
+"standing tall with her palms together in front of her chest, elbows out to the sides, shoulders down",
+"standing tall and pressing her palms together as hard as she can in front of her chest, elbows out, chest and arms tense, breathing slowly without holding her breath"
+],
+"sanchin-stance-hold": [
+"standing with feet shoulder-width apart, one foot half a step ahead, toes turned slightly in, knees slightly bent and pressed outward",
+"in sanchin stance with her feet gripping the floor, fists at chest height with elbows tucked in, shoulders down and locked, the whole body tense like one solid unit, breathing out slowly and forcefully"
+],
+"tai-sabaki-footwork": [
+"standing in a relaxed judo stance, feet shoulder-width apart, knees slightly bent, hands up in front of her",
+"after stepping in with one foot and pivoting on it to turn her body half way round, hips low and knees bent, then she turns back the other way; alternate sides"
 ]
 };
 const POSE_STYLE = "Square 1:1 image in exactly the same style as the reference picture: flat, clean vector illustration on a plain white background, the same woman (brown hair in a ponytail, orange tank top, dark navy leggings, grey trainers), full body in view, three-quarter side view, soft grey shadow on the floor, no text, no labels, no logos.";
