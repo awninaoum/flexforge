@@ -2015,6 +2015,38 @@ const POSES = {
 "iron-hand-towel-press": [
 "kneeling in front of a folded towel on the floor, one open hand resting on it with fingers spread wide",
 "pressing that open hand down into the folded towel as hard as she can, fingers spread and straight, wrist straight, then the other hand"
+],
+"single-leg-iron-bridge-hold": [
+"lying on her back, knees bent, feet flat on the floor, arms by her sides",
+"hips lifted high in a bridge on her shoulders, one leg stretched out straight in line with her body, the other foot pressing into the floor, body still and firm"
+],
+"arms-forward-hold": [
+"standing tall, feet hip-width apart, arms by her sides",
+"standing tall with both arms stretched straight forward at shoulder height, palms down, shoulders low and relaxed, holding still"
+],
+"daily-squat-full": [
+"standing tall, feet shoulder-width apart, toes slightly out, arms forward",
+"at the bottom of a full-depth squat, hips below the knees, heels on the floor, chest up"
+],
+"daily-squat-slow": [
+"standing tall, feet shoulder-width apart, arms forward",
+"lowering slowly for 3 seconds into a deep squat, heels down, chest up, then standing up at normal speed"
+],
+"daily-squat-tempo": [
+"standing tall, feet shoulder-width apart, arms forward",
+"in a deep squat she reached in 2 seconds, then standing up again in 2 seconds, smooth and even with no pause"
+],
+"daily-squat-pulse": [
+"standing tall, feet shoulder-width apart, arms forward",
+"at the bottom of a deep squat making 2 small pulses up and down before standing up"
+],
+"daily-squat-narrow": [
+"standing tall with feet together or hip-width apart, arms forward",
+"in a deep squat with feet close together, knees forward over the toes, heels down, chest up"
+],
+"daily-squat-wide": [
+"standing tall with feet wide apart, toes turned out, arms forward",
+"in a deep wide squat, knees pushed out over the toes, heels down, chest up"
 ]
 };
 const POSE_STYLE = "Square 1:1 image in exactly the same style as the reference picture: flat, clean vector illustration on a plain white background, the same woman (brown hair in a ponytail, orange tank top, dark navy leggings, grey trainers), full body in view, three-quarter side view, soft grey shadow on the floor, no text, no labels, no logos.";

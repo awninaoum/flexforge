@@ -74,7 +74,7 @@ const DEF = { v: 2, start: todayKey(), sess: 'pm', rest: 20, restEx: 45, ready: 
   done: {}, sessions: [], logs: [], swaps: {}, goals: {}, custom: [], depth: [], weights: [], tests: {},
   focus: { muscles: [], ex: [], min: 20, mode: 'muscles' }, adapt: {}, dayAdj: 1, efforts: [], effortMark: 0, checkins: [], rem: { on: false, am: '07:00', pm: '18:00', fired: {} },
   box: { rounds: 3, round: 120, rest: 60, prep: 10, calls: 'On' }, warmup: 'On', photos: [], vrate: 0.85, amOff: 0, rollK: '', carry: {},
-  hang: { n: 30, run: 0, last: '', days: {}, rounds: [] } };
+  hang: { n: 30, run: 0, last: '', days: {}, rounds: [] }, squat: { n: 50, run: 0, last: '', days: {}, rounds: [] } };
 let S = structuredClone(DEF), storageOK = true;
 try {
   const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -111,7 +111,7 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
-const APPV = 'ff-32';
+const APPV = 'ff-33';
 /* Daily dead hang: 3 hangs of n seconds, 60 s rest. Every round is kept in S.hang.rounds ({ d, t, n, r, sec }).
    A day is a full day when any of its rounds was "All 3 full". 4 full days in a row add 5 s and start the count again.
    A day with only cut-short rounds keeps n and resets the count. A missed day breaks the row, so it never raises n.
@@ -176,6 +176,75 @@ function vHang() {
 function hangStart() {
   const h = hangState(), it = { id: 'dead-hang', type: 'hold', side: false, sets: HANG.sets, reps: 0, hold: h.n, step: 0, sess: 'hang' };
   startPlayer([it], { N: 'focus', kind: 'hang', rest: HANG.rest });
+}
+/* Daily squats: n squats a day as 5 sets (n / 5 reps each), 60 s rest. Builds from 50 to 200.
+   Same rule as the dead hang: 4 full days in a row add 10. The card is hidden on Nordic curl days,
+   and a Nordic curl day does not break the row. The squat type changes each day (DAILY_SQUATS in library.js). */
+const SQ = { sets: 5, rest: 60, need: 4, step: 10, min: 10, max: 200 };
+function sqState() {
+  const h = S.squat && typeof S.squat === 'object' ? S.squat : (S.squat = {});
+  if (!(h.n >= SQ.min)) h.n = 50;
+  if (!(h.run >= 0)) h.run = 0;
+  if (typeof h.last !== 'string') h.last = '';
+  if (!h.days || typeof h.days !== 'object') h.days = {};
+  if (!Array.isArray(h.rounds)) h.rounds = [];
+  return h;
+}
+const NORDIC = /^(bench-)?nordic/;
+/* Only Nordic curls from the plan itself count: a Nordic goal step is added to every PM session, and skipping all those days would stop the squats. */
+const isNordicN = N => N >= 1 && planFor(N, 'pm').some(it => NORDIC.test(it.id) && !it.goal);
+const nordicDay = k => isNordicN(daysBetween(S.start, k) + 1);
+/* The day before `day` that counts for the row: Nordic curl days in between are skipped (at most 2). */
+function sqPrevDay(day) { let d = addDays(day, -1); for (let i = 0; i < 2 && nordicDay(d); i++) d = addDays(d, -1); return d; }
+function sqRecord(day, res, round) {
+  const h = sqState(), old = h.days[day];
+  if (round) h.rounds.push(Object.assign({ d: day }, round));
+  if (old && old.r === 'full') res = 'full';
+  if (old && old.was) { h.n = old.was.n; h.run = old.was.run; h.last = old.was.last; }
+  const was = { n: h.n, run: h.run, last: h.last }, used = old ? old.n : h.n;
+  let up = false;
+  if (res === 'full') {
+    h.run = (h.last && h.last >= sqPrevDay(day) && h.last < day && h.run > 0 ? h.run : 0) + 1;
+    if (h.run >= SQ.need) { if (h.n < SQ.max) { h.n = Math.min(SQ.max, h.n + SQ.step); up = true; } h.run = 0; }
+  } else h.run = 0;
+  h.last = day;
+  h.days[day] = { n: used, r: res === 'full' ? 'full' : 'short', was };
+  return up;
+}
+function sqSetN(v) { const h = sqState(), t = h.days[todayKey()]; h.n = clamp(Math.round(v / 10) * 10, SQ.min, SQ.max); h.run = 0; if (t && t.was) { t.was.n = h.n; t.was.run = 0; } }
+function sqRunNow() { const h = sqState(), t = todayKey(); return h.run > 0 && h.last && (h.last === t || h.last >= sqPrevDay(t)) ? h.run : 0; }
+const sqType = (k = todayKey()) => { const L = DAILY_SQUATS.filter(id => BY[id]); return L.length ? L[((daysBetween('2026-01-01', k) % L.length) + L.length) % L.length] : 'squats'; };
+const sqToday = () => sqState().rounds.filter(r => r.d === todayKey());
+let sqEdit = false;
+function squatCard() {
+  if (typeof DAILY_SQUATS === 'undefined') return '';
+  if (nordicDay(todayKey())) return `<div class="card" style="margin:12px 16px 0"><b>Daily squats</b><p class="muted" style="margin:4px 0 0">Rest day for squats: today has Nordic curl work.</p></div>`;
+  const h = sqState(), t = h.days[todayKey()], run = sqRunNow(), R = sqToday(), id = sqType(), reps = Math.round(h.n / SQ.sets);
+  const did = R.reduce((a, r) => a + (r.done || 0), 0);
+  const status = t ? `Today: ${did} squats in ${R.length} round${R.length > 1 ? 's' : ''} · ${t.r === 'full' ? 'full day' : 'not a full day yet'}` : `${run} of ${SQ.need} full days in a row`;
+  return `<div class="card hang" style="margin:12px 16px 0"><div style="display:flex;align-items:center;gap:14px">${pic(id)}<div class="info" style="min-width:0"><b>Daily squats · ${h.n}</b><span class="a">${SQ.sets} × ${reps} · ${esc(BY[id].name)}</span><em>${status}</em></div>
+    <button class="chk" data-act="sqInfo" aria-pressed="${!!t}" aria-label="${t ? 'Done today' : 'Not done yet today'}" style="flex:none"><span>${ICON.check}</span></button></div>
+    <div class="frow" style="margin-top:10px"><button class="btn sm" data-act="sqGo" style="flex:1">${t ? 'Do it again' : 'Start'}</button><a class="btn sm ghost" href="#squats" style="flex:none">History</a><button class="btn sm ghost" data-act="sqEdit" style="flex:none" aria-expanded="${sqEdit}">Count</button></div>
+    ${sqEdit ? `<div class="step" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px"><button class="btn sm ghost" data-act="sqN" data-v="-10" aria-label="10 squats less">−10</button><b style="font-size:18px">${h.n}</b><button class="btn sm ghost" data-act="sqN" data-v="10" aria-label="10 squats more">+10</button></div><p class="muted" style="font-size:12px;margin-top:6px;text-align:center">Changing the count starts the count of full days again.</p>` : ''}</div>`;
+}
+function vSquats() {
+  const h = sqState(), t = todayKey(), byDay = {};
+  h.rounds.forEach(r => { const o = byDay[r.d] = byDay[r.d] || { n: 0, q: 0, full: false }; o.n++; o.q += r.done || 0; o.full = o.full || r.r === 'full'; });
+  const days = Array.from({ length: 14 }, (_, i) => addDays(t, -i));
+  const dMax = Math.max(1, ...days.map(d => (byDay[d] || {}).q || 0));
+  const wkStart = k => addDays(k, -((dateOf(k).getDay() + 6) % 7));
+  const weeks = Array.from({ length: 8 }, (_, i) => addDays(wkStart(t), -7 * i));
+  const wk = weeks.map(w => { let q = 0; for (let i = 0; i < 7; i++) { const o = byDay[addDays(w, i)]; if (o) q += o.q; } return { w, q }; });
+  const wMax = Math.max(1, ...wk.map(x => x.q));
+  const bar = (v, m) => `<div style="height:8px;border-radius:4px;background:var(--soft);margin-top:4px"><div style="height:8px;border-radius:4px;background:var(--acc);width:${Math.round(100 * v / m)}%"></div></div>`;
+  const total = h.rounds.reduce((a, r) => a + (r.done || 0), 0);
+  return topBar() + `<header class="hero"><span class="tag">Daily squats</span><h1 class="sm">${h.n} a day</h1><p class="sub">${total} squats so far · ${sqRunNow()} of ${SQ.need} full days in a row · goal ${SQ.max} a day</p></header>
+    <div class="card" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">Last 14 days</h3><ul class="list">${days.map(d => { const o = byDay[d]; return `<li style="display:block"><div style="display:flex;justify-content:space-between"><span>${d === t ? 'Today' : nice(d)}</span><span class="muted">${o ? `${o.q} squats${o.full ? ' · full day' : ''}` : nordicDay(d) ? 'Nordic curl day' : '—'}</span></div>${o ? bar(o.q, dMax) : ''}</li>`; }).join('')}</ul></div>
+    <div class="card" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">Per week</h3><ul class="list">${wk.map(x => `<li style="display:block"><div style="display:flex;justify-content:space-between"><span>Week of ${nice(x.w)}</span><span class="muted">${x.q ? x.q + ' squats' : '—'}</span></div>${x.q ? bar(x.q, wMax) : ''}</li>`).join('')}</ul></div>`;
+}
+function sqStart() {
+  const h = sqState(), id = sqType(), it = { id, type: 'reps', side: false, sets: SQ.sets, reps: Math.round(h.n / SQ.sets), hold: 0, step: 0, sess: 'squat' };
+  startPlayer([it], { N: 'focus', kind: 'squat', rest: SQ.rest });
 }
 const amN = N => Math.max(1, N + (S.amOff || 0));
 const sessN = (N, sess) => sess === 'am' ? amN(N) : N;
@@ -340,11 +409,15 @@ function planFor(N, sess) {
 }
 const itemsFor = (N, sess) => sess === 'all' ? planFor(amN(N), 'am').concat(planFor(N, 'pm')) : planFor(sessN(N, sess), sess);
 const quick = (id, hold, sess) => { const e = BY[id]; return { id, type: e.type, side: e.side, sets: 1, reps: e.type === 'reps' ? Math.min(e.reps || 8, 10) : 0, hold: e.type === 'reps' ? 0 : hold, step: 0, sess }; };
+const WRISTY = /fingertip|handstand|planche|crow|frog-stand|pike-hold|pike-push-up|90-degree-hold|elbow-lever|l-sit|straddle-sit|underbalance/;
+const wristDay = N => typeof WRIST_PREP !== 'undefined' && planFor(N, 'pm').some(it => WRISTY.test(it.id));
 function wrapFor(N, sess) {
   const none = { pre: [], post: [] };
-  if (S.warmup !== 'On' || !(sess === 'pm' || sess === 'all') || !planFor(N, 'pm').length || typeof WARMUP === 'undefined') return none;
-  const pick = (L, tag) => shuffle(L.ex.filter(id => BY[id] && eqOK(BY[id])), tag + N).slice(0, L.count).map(id => quick(id, L.hold, tag));
-  return { pre: sess === 'pm' ? pick(WARMUP, 'warm') : [], post: pick(COOLDOWN, 'cool') };
+  if (!(sess === 'pm' || sess === 'all') || !planFor(N, 'pm').length) return none;
+  const wrist = wristDay(N) ? WRIST_PREP.ex.filter(id => BY[id]).map(id => quick(id, WRIST_PREP.hold, 'warm')) : [];
+  if (S.warmup !== 'On' || typeof WARMUP === 'undefined') return { pre: wrist, post: [] };
+  const pick = (L, tag, n) => shuffle(L.ex.filter(id => BY[id] && eqOK(BY[id]) && !(wrist.length && WRIST_PREP.ex.includes(id))), tag + N).slice(0, n ?? L.count).map(id => quick(id, L.hold, tag));
+  return { pre: sess === 'pm' ? pick(WARMUP, 'warm', wrist.length ? Math.max(0, WARMUP.count - 2) : WARMUP.count).concat(wrist) : wrist, post: pick(COOLDOWN, 'cool') };
 }
 const routineItems = r => r.ex.filter(id => BY[id]).map(id => quick(id, r.hold, 'routine'));
 const workSec = it => (it.type === 'reps' ? it.reps * 3 : it.hold);
@@ -461,7 +534,7 @@ function vToday() {
     ${!isToday ? `<div class="banner">Viewing ${nice(di.date)}<button data-act="day" data-n="${todayN()}">Back to today</button></div>` : ''}
     ${isToday && daysSince((lastCheckin() || {}).d) >= 14 ? `<a class="row" href="#checkin" style="text-decoration:none;color:inherit"><span class="ic">${ICON.target}</span><div><b>${lastCheckin() ? 'Check-in test due' : 'Take your first check-in test'}</b><span>4 quick tests set your level for each body area</span></div>${ICON.chev}</a>` : ''}
     ${isToday && daysSince((S.depth[S.depth.length - 1] || {}).d) >= 7 ? `<a class="row" href="#progress" style="text-decoration:none;color:inherit"><span class="ic">${ICON.ruler}</span><div><b>Log your split depth</b><span>Weekly measurement that sets your stretch holds</span></div>${ICON.chev}</a>` : ''}
-    ${isToday ? hangCard() : ''}
+    ${isToday ? hangCard() + squatCard() : ''}
     <div class="seg" role="group" aria-label="Session">
       <button data-act="sess" data-s="am" aria-pressed="${sess === 'am'}">AM<small>Mobility + splits</small></button>
       <button data-act="sess" data-s="pm" aria-pressed="${sess === 'pm'}">PM<small>Strength + tendons</small></button>
@@ -873,6 +946,7 @@ function closeVideo() { clearTimeout(vidTimer); clearInterval(fbPoll); try { fbP
 
 /* ---------- player ---------- */
 let P = null;
+const daily = k => k === 'hang' || k === 'squat';
 function startPlayer(items, meta) {
   const Q = [];
   items.forEach((it, ii) => { const sides = it.side ? ['Right', 'Left'] : ['']; for (let s = 1; s <= it.sets; s++) sides.forEach(sd => Q.push({ it, ii, set: s, side: sd })); });
@@ -915,6 +989,7 @@ function pLog(full) {
   const el = (Date.now() - P.workStart) / 1000;
   const ok = q.it.type === 'reps' ? full && el >= Math.max(4, q.it.reps * 1.2) : (full ? true : el >= q.it.hold * 0.8);
   P.done[q.ii] = P.done[q.ii] || 0;
+  if (P.meta.kind === 'squat') { if (ok) P.ok[q.ii] = (P.ok[q.ii] || 0) + 1; P.done[q.ii]++; P.sqDone = (P.sqDone || 0) + (full ? Math.max(0, P.reps) : 0); return; }
   if (P.meta.kind === 'hang') { if (ok) P.ok[q.ii] = (P.ok[q.ii] || 0) + 1; P.done[q.ii]++; P.hangSec = (P.hangSec || 0) + (full ? q.it.hold : Math.min(q.it.hold, Math.round(el))); return; }
   /* The app only guesses here. You confirm each set on the rest screen, and only sets left as Done go to Progress. */
   const held = full && q.it.type !== 'reps' ? q.it.hold : Math.round(el);
@@ -949,7 +1024,7 @@ function pNext(skipWork) {
   if (P.phase === 'work') {
     if (!skipWork || P.Q[P.i].it.type !== 'reps' || P.meta.kind !== 'hang') pLog(!skipWork);
     const cur = P.Q[P.i], nx0 = P.Q[P.i + 1];
-    if ((!nx0 || nx0.ii !== cur.ii) && (P.done[cur.ii] || 0) > 0 && cur.it.sess !== 'warm' && cur.it.sess !== 'cool' && P.meta.kind !== 'hang') P.rate = cur.it.id;
+    if ((!nx0 || nx0.ii !== cur.ii) && (P.done[cur.ii] || 0) > 0 && cur.it.sess !== 'warm' && cur.it.sess !== 'cool' && !daily(P.meta.kind)) P.rate = cur.it.id;
     if (P.i >= P.Q.length - 1) { pFinish(); return; }
     const nx = P.Q[P.i + 1]; P.i++;
     pGo(nx.ii === cur.ii && nx.set === cur.set && nx.side ? 'switch' : 'rest', nx.ii !== cur.ii);
@@ -975,16 +1050,16 @@ function pFinish() {
   P.phase = 'fin'; keepAwake(false); if (!P.early) bell(2);
   try { speechSynthesis.cancel(); } catch (e) {}
   const items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []);
-  if (P.meta.kind !== 'hang') P.ok = pOkCount();
+  if (!daily(P.meta.kind)) P.ok = pOkCount();
   P.rev = {}; P.revT = {};
-  if (P.meta.kind !== 'hang') items.forEach((it, ii) => { if (it && it.sess !== 'warm' && it.sess !== 'cool') P.rev[ii] = (P.ok[ii] || 0) >= it.sets * (it.side ? 2 : 1); });
+  if (!daily(P.meta.kind)) items.forEach((it, ii) => { if (it && it.sess !== 'warm' && it.sess !== 'cool') P.rev[ii] = (P.ok[ii] || 0) >= it.sets * (it.side ? 2 : 1); });
   P.mins = Math.max(1, Math.round((Date.now() - P.t0) / 60000));
   save(); pDraw();
 }
 /* Only what you confirm on the review screen is marked done. */
 function pSave() {
   if (!P || P.saved || !P.rev) return; P.saved = true;
-  if (P.meta.kind === 'hang') { save(); return; }
+  if (daily(P.meta.kind)) { save(); return; }
   pCommitLogs();
   const m = P.meta, items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []);
   const ok = Object.keys(P.rev).filter(ii => P.rev[ii]).map(ii => items[ii]), all = Object.keys(P.rev).length;
@@ -995,7 +1070,7 @@ function pSave() {
 }
 function pClose() {
   if (P && P.phase === 'fin') pSave();
-  else if (P && P.meta.kind !== 'hang' && Object.keys(P.sets).length) {
+  else if (P && !daily(P.meta.kind) && Object.keys(P.sets).length) {
     /* Stopping early: show the end screen, so nothing is marked done without you seeing it. */
     P.early = true; pFinish(); return;
   }
@@ -1011,13 +1086,21 @@ function reviewBox(items) {
 }
 /* Done / Not done for the set you just finished, with the app's guess already picked. */
 function setBox() {
-  const r = P && P.chk != null && P.sets[P.chk]; if (!r || !r.check || P.meta.kind === 'hang') return '';
+  const r = P && P.chk != null && P.sets[P.chk]; if (!r || !r.check || daily(P.meta.kind)) return '';
   const it = P.Q[P.chk].it;
   return `<div class="rate setchk"><b>${esc(BY[it.id].name)} · set ${r.set} of ${it.sets}${r.side ? ' · ' + r.side.toLowerCase() + ' side' : ''}</b><p class="muted" style="margin:-4px 0 8px;font-size:13px">${esc(r.why)}</p><div class="chips"><button data-act="pset" data-v="1" aria-pressed="${!!r.ok}">✓ Done</button><button data-act="pset" data-v="0" aria-pressed="${!r.ok}">✕ Not done</button></div></div>`;
 }
 const rateBox = () => P && P.rate && BY[P.rate] ? `<div class="rate"><b>How was ${esc(BY[P.rate].name)}?</b><div class="chips"><button data-act="prate" data-v="easy">Too easy</button><button data-act="prate" data-v="right">Just right</button><button data-act="prate" data-v="hard">Too hard</button></div></div>` : '';
 function pDraw() {
   const el = $('player'); if (!P) return;
+  if (P.phase === 'fin' && P.meta.kind === 'squat') {
+    const h = sqState(), t = h.days[todayKey()], it = P.Q[0].it, all = (P.ok[0] || 0) >= SQ.sets, did = P.sqDone || 0;
+    el.innerHTML = `<div class="fin" style="display:block"><div class="big">Squats done</div><p class="muted">${esc(BY[it.id].name)} · ${did} of ${it.sets * it.reps}</p>
+      ${P.sqRes ? `<p class="ok" style="font-size:18px">${P.sqUp ? `Well done! 4 full days in a row. From now on: ${h.n} a day.` : P.sqRes === 'full' ? `Saved: all ${SQ.sets} sets done. ${sqRunNow()} of ${SQ.need} full days in a row.` : t && t.r === 'full' ? `Saved: cut short. Today still counts as a full day.` : `Saved: cut short. You stay at ${h.n} a day. One round with all ${SQ.sets} sets today makes it a full day.`}</p>`
+        : `<div class="rate"><b>How did it go?</b><p class="muted" style="margin:4px 0 8px">${t ? `This is round ${sqToday().length + 1} today. Every round is saved. ` : ''}${all ? `You pressed Done on all ${SQ.sets} sets.` : 'Some sets were skipped or stopped early.'}</p></div><button class="btn" data-act="psq" data-v="full" style="margin-top:12px">All ${SQ.sets} sets done</button><button class="btn ghost" data-act="psq" data-v="short" style="margin-top:12px">Cut short</button>`}
+      ${P.sqRes ? '<button class="btn" data-act="pclose" style="margin-top:20px">Close</button>' : '<button class="btn sm ghost" data-act="pclose" style="margin:20px auto 0">Close without saving</button>'}</div>`;
+    return;
+  }
   if (P.phase === 'fin' && P.meta.kind === 'hang') {
     const h = hangState(), t = h.days[todayKey()], n = P.Q[0].it.hold, all = (P.ok[0] || 0) >= HANG.sets;
     el.innerHTML = `<div class="fin" style="display:block"><div class="big">Dead hang done</div><p class="muted">${HANG.sets} × ${n} s</p>
@@ -1058,6 +1141,7 @@ $('player').addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || !P) return;
   const a = b.dataset.act;
   if (a === 'pclose') pClose();
+  else if (a === 'psq') { if (!P.sqRes) { P.sqRes = b.dataset.v === 'full' ? 'full' : 'short'; const nw = new Date(), it = P.Q[0].it; P.sqUp = sqRecord(todayKey(), P.sqRes, { t: pad(nw.getHours()) + ':' + pad(nw.getMinutes()), n: it.sets * it.reps, type: it.id, r: P.sqRes, done: P.sqRes === 'full' ? Math.max(P.sqDone || 0, it.sets * it.reps) : (P.sqDone || 0) }); save(); } pDraw(); }
   else if (a === 'phang') { if (!P.hangRes) { P.hangRes = b.dataset.v === 'full' ? 'full' : 'short'; const nw = new Date(); P.hangUp = hangRecord(todayKey(), P.hangRes, { t: pad(nw.getHours()) + ':' + pad(nw.getMinutes()), n: P.Q[0].it.hold, r: P.hangRes, sec: P.hangSec || 0 }); save(); } pDraw(); }
   else if (a === 'prev') { P.rev[b.dataset.ii] = !P.rev[b.dataset.ii]; P.revT[b.dataset.ii] = true; pDraw(); }
   else if (a === 'pset') {
@@ -1201,7 +1285,7 @@ function buildFocus() {
 }
 
 /* ---------- draw & routing ---------- */
-const VIEWS = { checkin: vCheckin, today: vToday, plan: vPlan, focus: vFocus, goals: vGoals, progress: vProgress, more: vMore, timer: vTimer, weight: vWeight, reminders: vReminders, martial: vMartial, library: vLibrary, setup: vSetup, routines: vRoutines, photos: vPhotos, hang: vHang };
+const VIEWS = { checkin: vCheckin, today: vToday, plan: vPlan, focus: vFocus, goals: vGoals, progress: vProgress, more: vMore, timer: vTimer, weight: vWeight, reminders: vReminders, martial: vMartial, library: vLibrary, setup: vSetup, routines: vRoutines, photos: vPhotos, hang: vHang, squats: vSquats };
 function draw() {
   rollover();
   $('go').hidden = true;
@@ -1244,6 +1328,10 @@ document.addEventListener('click', ev => {
     }
     case 'settings': sheetSettings(); break;
     case 'hangGo': hangStart(); break;
+    case 'sqGo': sqStart(); break;
+    case 'sqEdit': sqEdit = !sqEdit; draw(); break;
+    case 'sqN': sqSetN(sqState().n + +d.v); save(); draw(); break;
+    case 'sqInfo': { const t = sqState().days[todayKey()]; toast(t ? 'Squats done today.' : 'Press Start to do today\'s squats.'); break; }
     case 'hangEdit': hangEdit = !hangEdit; draw(); break;
     case 'hangN': hangSetN(hangState().n + +d.v); save(); draw(); break;
     case 'hangInfo': { const t = hangState().days[todayKey()]; toast(t ? 'Dead hang done today.' : 'Press Start to do today\'s dead hang.'); break; }

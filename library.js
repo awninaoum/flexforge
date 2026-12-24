@@ -521,6 +521,14 @@ morning-full-body-tensing,Morning full-body tensing (Bruce Lee),Tendons,"Legs, a
 tree-uprooting-embrace,Tree-uprooting embrace (Shaolin hold),Isometric holds,"Chest, arms, upper back, core",hold,3,,25,0,1,pm,none,,3
 twin-lock-forearm-press,Twin lock forearm press (Shaolin hold),Isometric holds,"Forearms, wrists, chest, shoulders",hold,3,,20,0,1,pm,none,,3
 iron-hand-towel-press,Iron hand towel press (Shaolin hold),Tendons,"Hands, fingers, wrists, forearms",hold,2,,20,1,1,pm,none,,2.5
+single-leg-iron-bridge-hold,Single-leg iron bridge hold (Shaolin),Glutes,"Glutes, hamstrings, lower back",hold,3,,20,1,1,pm,none,,3
+arms-forward-hold,Arms forward hold (Shaolin),Upper back & posture,"Shoulders, upper back",hold,3,,30,0,1,any,none,,2.5
+daily-squat-full,Full-depth squats,Daily squats,"Quads, glutes, knees",reps,5,10,,0,1,any,none,squats,5
+daily-squat-slow,Slow-lowering squats (3 s down),Daily squats,"Quads, glutes, knees",reps,5,10,,0,1,any,none,squats,5
+daily-squat-tempo,Tempo squats (2 s down · 2 s up),Daily squats,"Quads, glutes, knees",reps,5,10,,0,1,any,none,squats,5
+daily-squat-pulse,Squats with 2 bottom pulses,Daily squats,"Quads, glutes, knees",reps,5,10,,0,1,any,none,squats,5
+daily-squat-narrow,Narrow-stance squats,Daily squats,"Quads, glutes, knees",reps,5,10,,0,1,any,none,squats,5
+daily-squat-wide,Wide-stance squats,Daily squats,"Quads, glutes, adductors",reps,5,10,,0,1,any,none,squats,5
 `;
 
 /* ------------------------------------------------------------------
@@ -707,6 +715,11 @@ const ROUTINES = [
    Added automatically to PM and merged sessions (switch off in Workout settings).
    The app picks `count` moves from each list, changing every day. */
 const WARMUP = { count: 4, hold: 30, ex: ['jumping-jacks', 'arm-circles', 'cat-cow', 'standing-hip-cars-knee-circles', 'worlds-greatest-stretch', 'squat-to-stand', 'caterpillar-inchworm', 'wrist-circles', 'bear-to-plank-shoulder-circles', 'tai-sabaki-footwork'] };
+/* Wrist prep: on PM and merged days whose list has handstand, crow, planche, pike or fingertip work,
+   these moves are done first (about 3 minutes), in place of 2 of the usual warm-up moves. */
+const WRIST_PREP = { hold: 35, ex: ['wrist-circles', 'kneeling-wrist-rocks-forward-back', 'fingers-to-index-side-rocks', 'wrist-push-ups'] };
+/* Daily squats card: the squat type changes each day, in this order. */
+const DAILY_SQUATS = ['daily-squat-full', 'daily-squat-slow', 'daily-squat-tempo', 'daily-squat-pulse', 'daily-squat-narrow', 'daily-squat-wide'];
 const COOLDOWN = { count: 3, hold: 30, ex: ['childs-pose', 'supine-knee-drop-twist', 'supine-figure-4-stretch', 'standing-forward-bend', 'puppy-pose', 'cobra-upward-dog', 'butterfly-stretch'] };
 
 /* Optional "Watch how" video for complex exercises. It plays INSIDE the app in a pop-up (YouTube or Facebook player).
@@ -1237,6 +1250,7 @@ const VIDEOS = {
   'tree-uprooting-embrace': ['https://www.youtube.com/watch?v=m3cwZmorg_8', 79, 175],
   'twin-lock-forearm-press': ['https://www.youtube.com/watch?v=m3cwZmorg_8', 275, 356],
   'iron-hand-towel-press': ['https://www.youtube.com/watch?v=m3cwZmorg_8', 356, 449],
+  'daily-squat-full': ['https://www.youtube.com/watch?v=8uoaYwS6iFM', 0, 0],
 };
 
 /* Comparison with published norms (check-in card "How you compare").
