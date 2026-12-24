@@ -70,7 +70,7 @@ const CATS = [...new Set(EX.map(e => e.cat))];
 
 /* ---------- saved state (on this device) ---------- */
 const KEY = 'flexforge.v1';
-const DEF = { v: 2, start: todayKey(), sess: 'pm', rest: 20, ready: 5, sound: 'On', voice: 'On', level: 'Beginner', weight: 65, equip: ['dumbbell', 'barbell', 'box or bench'], equipV: 2, load: {},
+const DEF = { v: 2, start: todayKey(), sess: 'pm', rest: 20, restEx: 45, ready: 5, sound: 'On', voice: 'On', level: 'Beginner', weight: 65, equip: ['dumbbell', 'barbell', 'box or bench'], equipV: 2, load: {},
   done: {}, sessions: [], logs: [], swaps: {}, goals: {}, custom: [], depth: [], weights: [], tests: {},
   focus: { muscles: [], ex: [], min: 20, mode: 'muscles' }, adapt: {}, dayAdj: 1, efforts: [], effortMark: 0, checkins: [], rem: { on: false, am: '07:00', pm: '18:00', fired: {} },
   box: { rounds: 3, round: 120, rest: 60, prep: 10, calls: 'On' }, warmup: 'On', photos: [], vrate: 0.85, amOff: 0, rollK: '', carry: {},
@@ -111,7 +111,7 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
-const APPV = 'ff-30';
+const APPV = 'ff-31';
 /* Daily dead hang: 3 hangs of n seconds, 60 s rest. Every round is kept in S.hang.rounds ({ d, t, n, r, sec }).
    A day is a full day when any of its rounds was "All 3 full". 4 full days in a row add 5 s and start the count again.
    A day with only cut-short rounds keeps n and resets the count. A missed day breaks the row, so it never raises n.
@@ -350,7 +350,9 @@ const routineItems = r => r.ex.filter(id => BY[id]).map(id => quick(id, r.hold, 
 const workSec = it => (it.type === 'reps' ? it.reps * 3 : it.hold);
 const itemSec = it => { const n = it.sets * (it.side ? 2 : 1); return workSec(it) * n + S.rest * (n - 1) + 10; };
 const kcal = items => Math.round(items.reduce((a, it) => a + BY[it.id].met * S.weight * itemSec(it) / 3600, 0));
-const mins = items => Math.max(1, Math.round(items.reduce((a, it) => a + itemSec(it) + S.rest, 0) / 60));
+/* Longer rest when a new main exercise starts. Warm-up, cool-down and quick routines keep the short rest. */
+const exRest = it => it && ['warm', 'cool', 'routine'].includes(it.sess) ? S.rest : (S.restEx || 45);
+const mins = items => Math.max(1, Math.round(items.reduce((a, it) => a + itemSec(it) + exRest(it), 0) / 60));
 const amt = it => (it.sets > 1 ? it.sets + ' × ' : '') + (it.type === 'reps' ? it.reps + ' reps' : fmtT(it.hold) + (it.hold >= 60 ? '' : 's')) + (it.side ? ' / side' : '') + (S.load && S.load[it.id] ? ' · ' + S.load[it.id] + ' kg' : '');
 
 /* ---------- logs & progress ---------- */
@@ -778,6 +780,7 @@ function sheetSettings() {
   const ch = (k, vals, fmt) => `<div class="chips">${vals.map(v => `<button data-act="opt" data-k="${k}" data-v="${v}" aria-pressed="${S[k] == v}">${fmt ? fmt(v) : v}</button>`).join('')}</div>`;
   openSheet(`<h3>Workout settings</h3><p class="muted" style="margin:-6px 0 8px;font-size:12px">App version ${APPV}</p>
     <div class="srow"><span>Rest between sets</span>${ch('rest', [10, 15, 20, 30, 45, 60, 90], v => v + 's')}</div>
+    <div class="srow"><span>Rest before a new exercise (not warm-up, cool-down or quick routines)</span>${ch('restEx', [20, 30, 45, 60, 90, 120], v => v + 's')}</div>
     <div class="srow"><span>Get-ready countdown</span>${ch('ready', [3, 5, 10, 15], v => v + 's')}</div>
     <div class="srow"><span>Beeps</span>${ch('sound', ['On', 'Off'])}</div>
     <div class="srow"><span>Voice: how-to, 3-2-1, "halfway"</span>${ch('voice', ['On', 'Off'])}</div>
@@ -874,7 +877,7 @@ function startPlayer(items, meta) {
   const Q = [];
   items.forEach((it, ii) => { const sides = it.side ? ['Right', 'Left'] : ['']; for (let s = 1; s <= it.sets; s++) sides.forEach(sd => Q.push({ it, ii, set: s, side: sd })); });
   if (!Q.length) return;
-  P = { told: {}, Q, i: 0, phase: 'ready', end: 0, left: 0, paused: false, last: -1, reps: 0, done: {}, ok: {}, meta, t0: Date.now(), workStart: 0 };
+  P = { told: {}, Q, i: 0, phase: 'ready', end: 0, left: 0, paused: false, last: -1, reps: 0, done: {}, ok: {}, sets: {}, chk: null, newEx: false, tok: 0, meta, t0: Date.now(), workStart: 0 };
   tone(660, 1, .001); keepAwake(true); $('player').classList.add('open'); pGo('ready');
 }
 function describe(q, full) {
@@ -889,11 +892,19 @@ function vSample() { const id = BY['goblet-squat'] ? 'goblet-squat' : EX[0].id; 
 function pSpeak() {
   if (!P || !P.Q[P.i]) return;
   const q = P.Q[P.i], first = !P.told[q.ii];
-  P.told[q.ii] = true; say(describe(q, first));
+  P.told[q.ii] = true;
+  if (P.newEx) {
+    /* A new exercise: its own sound first, then "Next exercise: name" and how to do it. */
+    const t = 'Next exercise: ' + (first ? describe(q, true) : BY[q.it.id].name + '. ' + describe(q, false)), tok = P.tok;
+    chime(); setTimeout(() => { if (P && P.tok === tok && !P.paused) say(t); }, 900); return;
+  }
+  say(describe(q, first));
 }
-function pGo(ph) {
-  const q = P.Q[P.i]; P.phase = ph; P.paused = false; P.cd = false;
-  P.left = ph === 'ready' ? S.ready : ph === 'rest' ? (P.meta.rest || S.rest) : ph === 'switch' ? 5 : (q.it.type === 'reps' ? 0 : q.it.hold);
+function chime() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 420 : 170, .3, 'triangle', i * .15)); }
+function pGo(ph, newEx) {
+  const q = P.Q[P.i]; P.phase = ph; P.paused = false; P.cd = false; P.tok++;
+  if (ph !== 'work') P.newEx = ph === 'rest' && !!newEx;
+  P.left = ph === 'ready' ? S.ready : ph === 'rest' ? (P.meta.rest || (P.newEx ? exRest(q.it) : S.rest)) : ph === 'switch' ? 5 : (q.it.type === 'reps' ? 0 : q.it.hold);
   P.end = Date.now() + P.left * 1000; P.last = P.left;
   if (ph === 'ready' || ph === 'rest' || ph === 'switch') pSpeak();
   if (ph === 'work') { P.rate = null; tone(1320, 350); P.reps = q.it.reps; P.workStart = Date.now(); }
@@ -903,13 +914,27 @@ function pLog(full) {
   const q = P.Q[P.i];
   const el = (Date.now() - P.workStart) / 1000;
   const ok = q.it.type === 'reps' ? full && el >= Math.max(4, q.it.reps * 1.2) : (full ? true : el >= q.it.hold * 0.8);
-  if (ok) P.ok[q.ii] = (P.ok[q.ii] || 0) + 1;
   P.done[q.ii] = P.done[q.ii] || 0;
-  if (P.meta.kind === 'hang') { P.done[q.ii]++; P.hangSec = (P.hangSec || 0) + (full ? q.it.hold : Math.min(q.it.hold, Math.round(el))); return; }
-  if (q.it.type === 'reps' && ok) addLog(q.it.id, P.reps, 'r', q.set);
-  if (S.load[q.it.id] && S.logs.length) { const l = S.logs[S.logs.length - 1]; if (l.ex === q.it.id && l.d === todayKey()) l.kg = S.load[q.it.id]; }
-  else { const held = full ? q.it.hold : Math.round((Date.now() - P.workStart) / 1000); if (held >= 3) addLog(q.it.id, held, 's', q.set); }
-  P.done[q.ii] = (P.done[q.ii] || 0) + 1;
+  if (P.meta.kind === 'hang') { if (ok) P.ok[q.ii] = (P.ok[q.ii] || 0) + 1; P.done[q.ii]++; P.hangSec = (P.hangSec || 0) + (full ? q.it.hold : Math.min(q.it.hold, Math.round(el))); return; }
+  /* The app only guesses here. You confirm each set on the rest screen, and only sets left as Done go to Progress. */
+  const held = full && q.it.type !== 'reps' ? q.it.hold : Math.round(el);
+  const why = q.it.type === 'reps'
+    ? (!full ? 'You skipped this set.' : ok ? `${P.reps} reps in ${Math.round(el)} s.` : `Only ${Math.round(el)} s for ${q.it.reps} reps.`)
+    : (full ? 'The timer ran to the end.' : `You held ${held} of ${q.it.hold} s.`);
+  P.sets[P.i] = { ii: q.ii, set: q.set, side: q.side, ok, why, reps: P.reps, held, kg: S.load[q.it.id] || 0, check: q.it.sess !== 'warm' && q.it.sess !== 'cool' };
+  P.chk = P.i;
+  if (full || q.it.type !== 'reps') P.done[q.ii]++;
+}
+/* Count the sets marked Done, per exercise. */
+function pOkCount() { const c = {}; Object.values(P.sets).forEach(r => { if (r.ok) c[r.ii] = (c[r.ii] || 0) + 1; }); return c; }
+/* Write the sets marked Done to Progress, once, when you save. */
+function pCommitLogs() {
+  if (P.logged) return; P.logged = true;
+  Object.keys(P.sets).map(Number).sort((a, b) => a - b).forEach(i => {
+    const r = P.sets[i], it = P.Q[i].it; if (!r.ok) return;
+    if (it.type === 'reps') { addLog(it.id, r.reps, 'r', r.set); if (r.kg) S.logs[S.logs.length - 1].kg = r.kg; else if (r.held >= 3) addLog(it.id, r.held, 's', r.set); }
+    else if (!r.kg) addLog(it.id, r.held >= 3 ? r.held : it.hold, 's', r.set);
+  });
 }
 /* Pause is on every timed part: holds, get ready, rest and switch sides. It stops the clock and the voice. */
 function pPause(on) {
@@ -922,12 +947,12 @@ function pNext(skipWork) {
   if (P.paused) { P.workStart += Date.now() - (P.pauseAt || Date.now()); P.paused = false; }
   if (P.phase === 'ready' || P.phase === 'rest' || P.phase === 'switch') { pGo('work'); return; }
   if (P.phase === 'work') {
-    if (!skipWork || P.Q[P.i].it.type !== 'reps') pLog(!skipWork);
+    if (!skipWork || P.Q[P.i].it.type !== 'reps' || P.meta.kind !== 'hang') pLog(!skipWork);
     const cur = P.Q[P.i], nx0 = P.Q[P.i + 1];
     if ((!nx0 || nx0.ii !== cur.ii) && (P.done[cur.ii] || 0) > 0 && cur.it.sess !== 'warm' && cur.it.sess !== 'cool' && P.meta.kind !== 'hang') P.rate = cur.it.id;
     if (P.i >= P.Q.length - 1) { pFinish(); return; }
     const nx = P.Q[P.i + 1]; P.i++;
-    pGo(nx.ii === cur.ii && nx.set === cur.set && nx.side ? 'switch' : 'rest');
+    pGo(nx.ii === cur.ii && nx.set === cur.set && nx.side ? 'switch' : 'rest', nx.ii !== cur.ii);
   }
 }
 function pTick() {
@@ -947,9 +972,11 @@ function pTick() {
 }
 setInterval(pTick, 200);
 function pFinish() {
-  P.phase = 'fin'; keepAwake(false); bell(2);
-  const items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []), full = items.filter((it, ii) => (P.done[ii] || 0) >= it.sets * (it.side ? 2 : 1));
-  void full; P.rev = {};
+  P.phase = 'fin'; keepAwake(false); if (!P.early) bell(2);
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []);
+  if (P.meta.kind !== 'hang') P.ok = pOkCount();
+  P.rev = {}; P.revT = {};
   if (P.meta.kind !== 'hang') items.forEach((it, ii) => { if (it && it.sess !== 'warm' && it.sess !== 'cool') P.rev[ii] = (P.ok[ii] || 0) >= it.sets * (it.side ? 2 : 1); });
   P.mins = Math.max(1, Math.round((Date.now() - P.t0) / 60000));
   save(); pDraw();
@@ -958,6 +985,7 @@ function pFinish() {
 function pSave() {
   if (!P || P.saved || !P.rev) return; P.saved = true;
   if (P.meta.kind === 'hang') { save(); return; }
+  pCommitLogs();
   const m = P.meta, items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []);
   const ok = Object.keys(P.rev).filter(ii => P.rev[ii]).map(ii => items[ii]), all = Object.keys(P.rev).length;
   if (m.N !== 'focus') { ok.forEach(it => { const n = it.N || m.N; S.done[n] = S.done[n] || {}; S.done[n][it.sess + ':' + it.id] = true; }); markParts(items.filter(it => it && it.N).map(it => [it.N, it.sess])); }
@@ -967,19 +995,25 @@ function pSave() {
 }
 function pClose() {
   if (P && P.phase === 'fin') pSave();
-  else if (P) {
-    const m = P.meta, items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []);
-    if (m.N !== 'focus') { items.forEach((it, ii) => { if ((P.ok[ii] || 0) >= it.sets * (it.side ? 2 : 1)) { const n = it.N || m.N; S.done[n] = S.done[n] || {}; S.done[n][it.sess + ':' + it.id] = true; } }); markParts(items.filter(it => it.N).map(it => [it.N, it.sess])); }
-    save();
+  else if (P && P.meta.kind !== 'hang' && Object.keys(P.sets).length) {
+    /* Stopping early: show the end screen, so nothing is marked done without you seeing it. */
+    P.early = true; pFinish(); return;
   }
+  else if (P) save();
   P = null; keepAwake(false); $('player').classList.remove('open'); draw();
 }
 function reviewBox(items) {
   const keys = Object.keys(P.rev || {}); if (!keys.length) return '';
-  const off = keys.filter(ii => !P.rev[ii]);
-  return `<div class="rate review" style="text-align:left"><b>What did you really finish?</b><p class="muted" style="margin:4px 0 8px">Only ticked exercises count as done. ${off.length ? `${off.length} ${off.length > 1 ? 'were' : 'was'} skipped or cut short, so ${off.length > 1 ? 'they are' : 'it is'} unticked. Unticked exercises come back next time.` : 'Untick anything you skipped or cut short.'}</p>
-    <ul class="list">${keys.map(ii => { const it = items[ii], e = BY[it.id], on = P.rev[ii]; return `<li><button type="button" data-act="prev" data-ii="${ii}" aria-pressed="${on}" style="all:unset;display:flex;gap:10px;align-items:center;width:100%;cursor:pointer"><b style="width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;${on ? 'background:#1f9d55;color:#fff' : 'border:2px solid #bbb;color:#bbb'}">${on ? '✓' : '✕'}</b><span>${esc(e.name)} <small class="muted">${amt(it)}</small></span></button></li>`; }).join('')}</ul>
+  const off = keys.filter(ii => !P.rev[ii]), cnt = pOkCount();
+  return `<div class="rate review" style="text-align:left"><b>What did you really finish?</b><p class="muted" style="margin:4px 0 8px">Only ticked exercises count as done. ${off.length ? `${off.length} ${off.length > 1 ? 'were' : 'was'} skipped, cut short${P.early ? ' or not reached' : ''}, so ${off.length > 1 ? 'they are' : 'it is'} unticked. Unticked exercises come back next time.` : 'Untick anything you skipped or cut short.'}</p>
+    <ul class="list">${keys.map(ii => { const it = items[ii], e = BY[it.id], on = P.rev[ii]; return `<li><button type="button" data-act="prev" data-ii="${ii}" aria-pressed="${on}" style="all:unset;display:flex;gap:10px;align-items:center;width:100%;cursor:pointer"><b style="width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;${on ? 'background:#1f9d55;color:#fff' : 'border:2px solid #bbb;color:#bbb'}">${on ? '✓' : '✕'}</b><span>${esc(e.name)} <small class="muted">${amt(it)} · ${cnt[ii] || 0} of ${it.sets * (it.side ? 2 : 1)} sets done</small></span></button></li>`; }).join('')}</ul>
     ${off.length ? `<button class="btn sm ghost" data-act="predo" style="margin-top:8px">Do the unticked ones now</button>` : ''}</div>`;
+}
+/* Done / Not done for the set you just finished, with the app's guess already picked. */
+function setBox() {
+  const r = P && P.chk != null && P.sets[P.chk]; if (!r || !r.check || P.meta.kind === 'hang') return '';
+  const it = P.Q[P.chk].it;
+  return `<div class="rate setchk"><b>${esc(BY[it.id].name)} · set ${r.set} of ${it.sets}${r.side ? ' · ' + r.side.toLowerCase() + ' side' : ''}</b><p class="muted" style="margin:-4px 0 8px;font-size:13px">${esc(r.why)}</p><div class="chips"><button data-act="pset" data-v="1" aria-pressed="${!!r.ok}">✓ Done</button><button data-act="pset" data-v="0" aria-pressed="${!r.ok}">✕ Not done</button></div></div>`;
 }
 const rateBox = () => P && P.rate && BY[P.rate] ? `<div class="rate"><b>How was ${esc(BY[P.rate].name)}?</b><div class="chips"><button data-act="prate" data-v="easy">Too easy</button><button data-act="prate" data-v="right">Just right</button><button data-act="prate" data-v="hard">Too hard</button></div></div>` : '';
 function pDraw() {
@@ -994,22 +1028,22 @@ function pDraw() {
   }
   if (P.phase === 'fin') {
     const items = P.Q.reduce((a, q) => (a[q.ii] = q.it, a), []);
-    el.innerHTML = `<div class="fin" style="display:block"><div class="big">Session complete</div><p class="muted">${items.length} exercises · ${Math.max(1, Math.round((Date.now() - P.t0) / 60000))} min · about ${kcal(items)} kcal<br>Your holds and reps are saved in Progress.</p><p class="big" style="color:var(--acc)">${ICON.flame.replace('<svg', '<svg style="width:40px;height:40px;fill:#ff5f2e;vertical-align:-6px"')} ${streak()}</p><p class="muted">day streak</p>${rateBox()}
+    el.innerHTML = `<div class="fin" style="display:block"><div class="big">${P.early ? 'Workout stopped' : 'Session complete'}</div><p class="muted">${items.length} exercises · ${Math.max(1, Math.round((Date.now() - P.t0) / 60000))} min · about ${kcal(items)} kcal<br>Sets marked Done go to Progress when you save.</p><p class="big" style="color:var(--acc)">${ICON.flame.replace('<svg', '<svg style="width:40px;height:40px;fill:#ff5f2e;vertical-align:-6px"')} ${streak()}</p><p class="muted">day streak</p>${rateBox()}
       ${P.effort ? `<p class="ok">Effort ${P.effort} of 5 saved.</p>` : `<div class="rate"><b>How hard was this session?</b><div class="chips eff">${['Very easy', 'Easy', 'Good', 'Hard', 'Too hard'].map((l, i) => `<button data-act="peffort" data-v="${i + 1}">${i + 1}<small>${l}</small></button>`).join('')}</div></div>`}
-      ${reviewBox(items)}
-      <button class="btn" data-act="pclose" style="margin-top:20px">${P.rev && Object.keys(P.rev).length ? 'Save and close' : 'Done'}</button></div>`;
+      ${setBox()}${reviewBox(items)}
+      <button class="btn" data-act="pclose" style="margin-top:20px">${P.rev && Object.keys(P.rev).length ? 'Save and close' : 'Done'}</button>${P.early ? '<button class="btn sm ghost" data-act="pdiscard" style="margin:12px auto 0">Close without saving</button>' : ''}</div>`;
     return;
   }
   const q = P.Q[P.i], show = P.phase === 'rest' || P.phase === 'ready' ? q : q, e = BY[show.it.id];
   const nx = P.Q.slice(P.i + 1).find(x => x.ii !== q.ii) || null;
   const isReps = P.phase === 'work' && q.it.type === 'reps';
-  const label = P.paused ? 'PAUSED' : P.cd ? 'STARTING IN' : { ready: 'GET READY', rest: 'REST · NEXT UP', switch: 'SWITCH SIDES', work: q.it.sess === 'warm' ? 'WARM-UP' : q.it.sess === 'cool' ? 'COOL-DOWN' : '' }[P.phase];
+  const label = P.paused ? 'PAUSED' : P.cd ? 'STARTING IN' : { ready: 'GET READY', rest: P.newEx ? 'NEXT EXERCISE' : 'REST · NEXT SET', switch: 'SWITCH SIDES', work: q.it.sess === 'warm' ? 'WARM-UP' : q.it.sess === 'cool' ? 'COOL-DOWN' : '' }[P.phase];
   const big = isReps ? '×' + P.reps : fmtT(P.left);
   const pz = `<button data-act="ppause" aria-label="${P.paused ? 'Resume' : 'Pause'}">${P.paused ? ICON.play : ICON.pause}</button>`;
   const ctrl = P.phase === 'rest' || P.phase === 'switch' || P.phase === 'ready'
     ? `<button data-act="pprev" aria-label="Previous">${ICON.prev}</button><button class="txt" data-act="padd">+10s</button>${pz}<button class="main" data-act="pskip" aria-label="Start now">${ICON.skip}</button>`
     : `<button data-act="pprev" aria-label="Previous">${ICON.prev}</button>${isReps ? '<button class="main txt" data-act="pdone">DONE</button>' : pz.replace('<button ', '<button class="main" ')}<button data-act="pskip" aria-label="Skip">${ICON.skip}</button>`;
-  el.className = 'player open ' + P.phase;
+  el.className = 'player open ' + P.phase + (P.phase === 'rest' && P.newEx ? ' newex' : '');
   el.innerHTML = `<div class="pbar">${P.Q.map((_, i) => `<i class="${i < P.i ? 'd' : ''}"></i>`).join('')}</div>
     <div class="ptop"><button data-act="pclose" aria-label="Close">${ICON.close}</button><span>${P.i + 1} / ${P.Q.length} <button data-act="psay" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">How to</button>${vidOf(P.Q[P.i].it.id) ? `<button data-act="pvid" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">▶ Video</button>` : `<a href="${ytFind(P.Q[P.i].it.id)}" target="_blank" rel="noopener" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px;text-decoration:none">▶ Video</a>`}</span><button data-act="pmute" aria-label="Sound">${S.sound === 'On' ? ICON.snd : ICON.mute}</button></div>
     ${pic(e.id, 'stage')}<div class="plabel">${label}</div><div class="pname">${esc(e.name)}</div>
@@ -1017,7 +1051,7 @@ function pDraw() {
     <div class="pbig" id="pbig">${big}</div>
     ${isReps ? '<div class="step"><button data-act="pminus" aria-label="One less rep">−</button><span class="muted">reps done</span><button data-act="pplus" aria-label="One more rep">+</button></div>' : ''}
     ${isLoaded(e) && P.phase !== 'rest' ? `<div class="step"><button data-act="pkg" data-v="-1" aria-label="Less weight">−</button><span class="muted"><b style="color:var(--ink)" id="pkgv">${S.load[e.id] || 0} kg</b> weight</span><button data-act="pkg" data-v="1" aria-label="More weight">+</button></div>` : ''}
-    <div class="ctrl" style="gap:${P.phase !== 'work' ? 12 : 20}px">${ctrl}</div>${P.phase === 'rest' ? rateBox() : ''}
+    <div class="ctrl" style="gap:${P.phase !== 'work' ? 12 : 20}px">${ctrl}</div>${P.phase === 'rest' || P.phase === 'switch' ? setBox() : ''}${P.phase === 'rest' ? rateBox() : ''}
     ${nx ? `<div class="next">${pic(nx.it.id)}<div><small>Next up</small><b>${esc(BY[nx.it.id].name)}</b> <span class="warn" style="font-size:14px">${amt(nx.it)}</span></div></div>` : '<div class="next"><div><small>Last exercise</small><b>Finish strong</b></div></div>'}`;
 }
 $('player').addEventListener('click', ev => {
@@ -1025,7 +1059,14 @@ $('player').addEventListener('click', ev => {
   const a = b.dataset.act;
   if (a === 'pclose') pClose();
   else if (a === 'phang') { if (!P.hangRes) { P.hangRes = b.dataset.v === 'full' ? 'full' : 'short'; const nw = new Date(); P.hangUp = hangRecord(todayKey(), P.hangRes, { t: pad(nw.getHours()) + ':' + pad(nw.getMinutes()), n: P.Q[0].it.hold, r: P.hangRes, sec: P.hangSec || 0 }); save(); } pDraw(); }
-  else if (a === 'prev') { P.rev[b.dataset.ii] = !P.rev[b.dataset.ii]; pDraw(); }
+  else if (a === 'prev') { P.rev[b.dataset.ii] = !P.rev[b.dataset.ii]; P.revT[b.dataset.ii] = true; pDraw(); }
+  else if (a === 'pset') {
+    const r = P.sets[P.chk]; if (!r) return; r.ok = b.dataset.v === '1';
+    /* On the end screen, the exercise tick follows its sets unless you changed the tick yourself. */
+    if (P.phase === 'fin' && P.rev && r.ii in P.rev && !P.revT[r.ii]) { const it = P.Q[P.chk].it; P.rev[r.ii] = (pOkCount()[r.ii] || 0) >= it.sets * (it.side ? 2 : 1); }
+    pDraw();
+  }
+  else if (a === 'pdiscard') { P = null; keepAwake(false); $('player').classList.remove('open'); draw(); }
   else if (a === 'predo') { const items = P.Q.reduce((x, q) => (x[q.ii] = q.it, x), []), redo = Object.keys(P.rev).filter(ii => !P.rev[ii]).map(ii => items[ii]), meta = P.meta; pSave(); P = null; startPlayer(redo, meta); }
   else if (a === 'pvid' || a === 'video') openVideo(b.dataset.id || P.Q[P.i].it.id);
   else if (a === 'prate') { rateEx(P.rate, b.dataset.v); P.rate = null; pDraw(); }
@@ -1042,7 +1083,7 @@ $('player').addEventListener('click', ev => {
   else if (a === 'pkg') { const e = BY[P.Q[P.i].it.id]; S.load[e.id] = Math.max(0, (S.load[e.id] || 0) + loadStep(e) * +b.dataset.v); if (!S.load[e.id]) delete S.load[e.id]; save(); $('pkgv').textContent = (S.load[e.id] || 0) + ' kg'; }
   else if (a === 'pplus') { P.reps++; $('pbig').textContent = '×' + P.reps; }
   else if (a === 'pminus') { P.reps = Math.max(0, P.reps - 1); $('pbig').textContent = '×' + P.reps; }
-  else if (a === 'pprev') { if (P.i > 0) P.i--; pGo('ready'); }
+  else if (a === 'pprev') { if (P.i > 0) P.i--; P.newEx = false; pGo('ready'); }
   else if (a === 'pmute') { S.sound = S.sound === 'On' ? 'Off' : 'On'; save(); pDraw(); }
 });
 
@@ -1155,7 +1196,7 @@ function buildFocus() {
     while (k < 40) { let added = false; pools.forEach(p => { const e = p.find(x => !seen.has(x.id)); if (e) { seen.add(e.id); ids.push(e.id); added = true; } }); if (!added) break; k++; }
   }
   let t = 0;
-  for (const id of ids) { const it = dose(BY[id], ph); it.sess = 'focus'; const s = itemSec(it) + S.rest; if (out.length && t + s > target * 1.1) break; out.push(it); t += s; }
+  for (const id of ids) { const it = dose(BY[id], ph); it.sess = 'focus'; const s = itemSec(it) + exRest(it); if (out.length && t + s > target * 1.1) break; out.push(it); t += s; }
   return out;
 }
 

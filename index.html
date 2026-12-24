@@ -191,6 +191,11 @@ ul.ex li .open{display:flex;align-items:center;gap:14px;flex:1;text-align:left}
 .chips.eff button{min-width:56px;height:auto;padding:6px 8px;line-height:1.1}
 .chips.eff button small{display:block;font-size:11px;font-weight:500;color:var(--mute)}
 .player.rest .stage{width:min(60vw,30vh,300px)}
+.player{overflow-y:auto}.player>*{flex-shrink:0}
+.player.rest.newex .stage{width:min(78vw,38vh,360px)}
+.player.newex .plabel{font-size:20px;color:var(--acc)}
+.setchk .chips button[aria-pressed=true]{background:var(--acc);color:#fff}
+.setchk .chips button[data-v="0"][aria-pressed=true]{background:var(--ink);color:var(--card)}
 .fin .rate{margin:16px 0 0}
 .timer{text-align:center;padding:10px 16px}
 .ring{width:min(78vw,320px);aspect-ratio:1;margin:10px auto;position:relative}
