@@ -74,7 +74,7 @@ const DEF = { v: 2, start: todayKey(), sess: 'pm', rest: 20, restEx: 45, ready: 
   done: {}, sessions: [], logs: [], swaps: {}, goals: {}, custom: [], depth: [], weights: [], tests: {},
   focus: { muscles: [], ex: [], min: 20, mode: 'muscles' }, adapt: {}, dayAdj: 1, efforts: [], effortMark: 0, checkins: [], rem: { on: false, am: '07:00', pm: '18:00', fired: {} },
   box: { rounds: 3, round: 120, rest: 60, prep: 10, calls: 'On' }, warmup: 'On', photos: [], vrate: 0.85, amOff: 0, rollK: '', carry: {},
-  hang: { n: 30, run: 0, last: '', days: {}, rounds: [] }, squat: { n: 50, run: 0, last: '', days: {}, rounds: [] } };
+  hang: { n: 30, run: 0, last: '', days: {}, rounds: [] }, squat: { n: 60, fmt: 4, run: 0, last: '', days: {}, rounds: [] } };
 let S = structuredClone(DEF), storageOK = true;
 try {
   const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -111,7 +111,7 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
-const APPV = 'ff-33';
+const APPV = 'ff-34';
 /* Daily dead hang: 3 hangs of n seconds, 60 s rest. Every round is kept in S.hang.rounds ({ d, t, n, r, sec }).
    A day is a full day when any of its rounds was "All 3 full". 4 full days in a row add 5 s and start the count again.
    A day with only cut-short rounds keeps n and resets the count. A missed day breaks the row, so it never raises n.
@@ -177,13 +177,16 @@ function hangStart() {
   const h = hangState(), it = { id: 'dead-hang', type: 'hold', side: false, sets: HANG.sets, reps: 0, hold: h.n, step: 0, sess: 'hang' };
   startPlayer([it], { N: 'focus', kind: 'hang', rest: HANG.rest });
 }
-/* Daily squats: n squats a day as 5 sets (n / 5 reps each), 60 s rest. Builds from 50 to 200.
-   Same rule as the dead hang: 4 full days in a row add 10. The card is hidden on Nordic curl days,
+/* Daily squats: n squats a day as 4 sets (n / 4 reps each), 60 s rest. Builds from 60 (4 x 15) to 200 (4 x 50).
+   4 full days in a row add 8 (2 reps to each set). The card is hidden on Nordic curl days,
    and a Nordic curl day does not break the row. The squat type changes each day (DAILY_SQUATS in library.js). */
-const SQ = { sets: 5, rest: 60, need: 4, step: 10, min: 10, max: 200 };
+const SQ = { sets: 4, rest: 60, need: 4, step: 8, min: 8, max: 200 };
+/* Counts are kept to whole reps per set (a multiple of 4). Before ff-34 the card was 5 sets (from 50): move up to at least 60. */
+const sqFix = n => clamp(Math.max(60, Math.round(n / SQ.sets) * SQ.sets), SQ.min, SQ.max);
 function sqState() {
   const h = S.squat && typeof S.squat === 'object' ? S.squat : (S.squat = {});
-  if (!(h.n >= SQ.min)) h.n = 50;
+  if (!(h.n >= SQ.min)) h.n = 60;
+  if (h.fmt !== 4) { h.n = sqFix(h.n); const t = h.days && h.days[todayKey()]; if (t && t.was && t.was.n >= 0) t.was.n = sqFix(t.was.n); h.fmt = 4; }
   if (!(h.run >= 0)) h.run = 0;
   if (typeof h.last !== 'string') h.last = '';
   if (!h.days || typeof h.days !== 'object') h.days = {};
@@ -211,7 +214,7 @@ function sqRecord(day, res, round) {
   h.days[day] = { n: used, r: res === 'full' ? 'full' : 'short', was };
   return up;
 }
-function sqSetN(v) { const h = sqState(), t = h.days[todayKey()]; h.n = clamp(Math.round(v / 10) * 10, SQ.min, SQ.max); h.run = 0; if (t && t.was) { t.was.n = h.n; t.was.run = 0; } }
+function sqSetN(v) { const h = sqState(), t = h.days[todayKey()]; h.n = clamp(Math.round(v / SQ.sets) * SQ.sets, SQ.min, SQ.max); h.run = 0; if (t && t.was) { t.was.n = h.n; t.was.run = 0; } }
 function sqRunNow() { const h = sqState(), t = todayKey(); return h.run > 0 && h.last && (h.last === t || h.last >= sqPrevDay(t)) ? h.run : 0; }
 const sqType = (k = todayKey()) => { const L = DAILY_SQUATS.filter(id => BY[id]); return L.length ? L[((daysBetween('2026-01-01', k) % L.length) + L.length) % L.length] : 'squats'; };
 const sqToday = () => sqState().rounds.filter(r => r.d === todayKey());
@@ -225,7 +228,7 @@ function squatCard() {
   return `<div class="card hang" style="margin:12px 16px 0"><div style="display:flex;align-items:center;gap:14px">${pic(id)}<div class="info" style="min-width:0"><b>Daily squats · ${h.n}</b><span class="a">${SQ.sets} × ${reps} · ${esc(BY[id].name)}</span><em>${status}</em></div>
     <button class="chk" data-act="sqInfo" aria-pressed="${!!t}" aria-label="${t ? 'Done today' : 'Not done yet today'}" style="flex:none"><span>${ICON.check}</span></button></div>
     <div class="frow" style="margin-top:10px"><button class="btn sm" data-act="sqGo" style="flex:1">${t ? 'Do it again' : 'Start'}</button><a class="btn sm ghost" href="#squats" style="flex:none">History</a><button class="btn sm ghost" data-act="sqEdit" style="flex:none" aria-expanded="${sqEdit}">Count</button></div>
-    ${sqEdit ? `<div class="step" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px"><button class="btn sm ghost" data-act="sqN" data-v="-10" aria-label="10 squats less">−10</button><b style="font-size:18px">${h.n}</b><button class="btn sm ghost" data-act="sqN" data-v="10" aria-label="10 squats more">+10</button></div><p class="muted" style="font-size:12px;margin-top:6px;text-align:center">Changing the count starts the count of full days again.</p>` : ''}</div>`;
+    ${sqEdit ? `<div class="step" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px"><button class="btn sm ghost" data-act="sqN" data-v="-8" aria-label="8 squats less (2 per set)">−8</button><b style="font-size:18px">${h.n}</b><button class="btn sm ghost" data-act="sqN" data-v="8" aria-label="8 squats more (2 per set)">+8</button></div><p class="muted" style="font-size:12px;margin-top:6px;text-align:center">Changing the count starts the count of full days again.</p>` : ''}</div>`;
 }
 function vSquats() {
   const h = sqState(), t = todayKey(), byDay = {};

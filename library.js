@@ -523,12 +523,12 @@ twin-lock-forearm-press,Twin lock forearm press (Shaolin hold),Isometric holds,"
 iron-hand-towel-press,Iron hand towel press (Shaolin hold),Tendons,"Hands, fingers, wrists, forearms",hold,2,,20,1,1,pm,none,,2.5
 single-leg-iron-bridge-hold,Single-leg iron bridge hold (Shaolin),Glutes,"Glutes, hamstrings, lower back",hold,3,,20,1,1,pm,none,,3
 arms-forward-hold,Arms forward hold (Shaolin),Upper back & posture,"Shoulders, upper back",hold,3,,30,0,1,any,none,,2.5
-daily-squat-full,Full-depth squats,Daily squats,"Quads, glutes, knees",reps,5,10,,0,1,any,none,squats,5
-daily-squat-slow,Slow-lowering squats (3 s down),Daily squats,"Quads, glutes, knees",reps,5,10,,0,1,any,none,squats,5
-daily-squat-tempo,Tempo squats (2 s down · 2 s up),Daily squats,"Quads, glutes, knees",reps,5,10,,0,1,any,none,squats,5
-daily-squat-pulse,Squats with 2 bottom pulses,Daily squats,"Quads, glutes, knees",reps,5,10,,0,1,any,none,squats,5
-daily-squat-narrow,Narrow-stance squats,Daily squats,"Quads, glutes, knees",reps,5,10,,0,1,any,none,squats,5
-daily-squat-wide,Wide-stance squats,Daily squats,"Quads, glutes, adductors",reps,5,10,,0,1,any,none,squats,5
+daily-squat-full,Full-depth squats,Daily squats,"Quads, glutes, knees",reps,4,15,,0,1,any,none,squats,5
+daily-squat-slow,Slow-lowering squats (3 s down),Daily squats,"Quads, glutes, knees",reps,4,15,,0,1,any,none,squats,5
+daily-squat-tempo,Tempo squats (2 s down · 2 s up),Daily squats,"Quads, glutes, knees",reps,4,15,,0,1,any,none,squats,5
+daily-squat-pulse,Squats with 2 bottom pulses,Daily squats,"Quads, glutes, knees",reps,4,15,,0,1,any,none,squats,5
+daily-squat-narrow,Narrow-stance squats,Daily squats,"Quads, glutes, knees",reps,4,15,,0,1,any,none,squats,5
+daily-squat-wide,Wide-stance squats,Daily squats,"Quads, glutes, adductors",reps,4,15,,0,1,any,none,squats,5
 `;
 
 /* ------------------------------------------------------------------
