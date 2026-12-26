@@ -74,7 +74,8 @@ const DEF = { v: 2, start: todayKey(), sess: 'pm', rest: 20, restEx: 45, ready: 
   done: {}, sessions: [], logs: [], swaps: {}, goals: {}, custom: [], depth: [], weights: [], tests: {},
   focus: { muscles: [], ex: [], min: 20, mode: 'muscles' }, adapt: {}, dayAdj: 1, efforts: [], effortMark: 0, checkins: [], rem: { on: false, am: '07:00', pm: '18:00', fired: {} },
   box: { rounds: 3, round: 120, rest: 60, prep: 10, calls: 'On' }, warmup: 'On', photos: [], vrate: 0.85, amOff: 0, rollK: '', carry: {},
-  hang: { n: 30, run: 0, last: '', days: {}, rounds: [] }, squat: { n: 60, fmt: 4, run: 0, last: '', days: {}, rounds: [] } };
+  hang: { n: 30, run: 0, last: '', days: {}, rounds: [] }, squat: { n: 60, fmt: 4, run: 0, last: '', days: {}, rounds: [] },
+  pushup: { n: 30, auto: true, run: 0, last: '', days: {}, rounds: [] } };
 let S = structuredClone(DEF), storageOK = true;
 try {
   const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -111,7 +112,7 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
-const APPV = 'ff-34';
+const APPV = 'ff-35';
 /* Daily dead hang: 3 hangs of n seconds, 60 s rest. Every round is kept in S.hang.rounds ({ d, t, n, r, sec }).
    A day is a full day when any of its rounds was "All 3 full". 4 full days in a row add 5 s and start the count again.
    A day with only cut-short rounds keeps n and resets the count. A missed day breaks the row, so it never raises n.
@@ -248,6 +249,69 @@ function vSquats() {
 function sqStart() {
   const h = sqState(), id = sqType(), it = { id, type: 'reps', side: false, sets: SQ.sets, reps: Math.round(h.n / SQ.sets), hold: 0, step: 0, sess: 'squat' };
   startPlayer([it], { N: 'focus', kind: 'squat', rest: SQ.rest });
+}
+/* Daily push-ups: n push-ups a day as 3 sets (n / 3 reps each), 60 s rest. Builds from 30 (3 x 10) to 90 (3 x 30).
+   When the automatic increase is on, 4 full days in a row add 6 (2 reps to each set). A missed day breaks the row.
+   With it off, the count only changes with the Count buttons; full days are still counted and saved. */
+const PU = { sets: 3, rest: 60, need: 4, step: 6, min: 6, max: 90, id: 'regular-push-up' };
+function puState() {
+  const h = S.pushup && typeof S.pushup === 'object' ? S.pushup : (S.pushup = {});
+  if (!(h.n >= PU.min)) h.n = 30;
+  if (typeof h.auto !== 'boolean') h.auto = true;
+  if (!(h.run >= 0)) h.run = 0;
+  if (typeof h.last !== 'string') h.last = '';
+  if (!h.days || typeof h.days !== 'object') h.days = {};
+  if (!Array.isArray(h.rounds)) h.rounds = [];
+  return h;
+}
+function puRecord(day, res, round) {
+  const h = puState(), old = h.days[day];
+  if (round) h.rounds.push(Object.assign({ d: day }, round));
+  if (old && old.r === 'full') res = 'full';
+  if (old && old.was) { h.n = old.was.n; h.run = old.was.run; h.last = old.was.last; }
+  const was = { n: h.n, run: h.run, last: h.last }, used = old ? old.n : h.n;
+  let up = false;
+  if (res === 'full') {
+    h.run = (h.last === addDays(day, -1) && h.run > 0 ? h.run : 0) + 1;
+    if (h.run >= PU.need) { if (h.auto && h.n < PU.max) { h.n = Math.min(PU.max, h.n + PU.step); up = true; } h.run = 0; }
+  } else h.run = 0;
+  h.last = day;
+  h.days[day] = { n: used, r: res === 'full' ? 'full' : 'short', was };
+  return up;
+}
+function puSetN(v) { const h = puState(), t = h.days[todayKey()]; h.n = clamp(Math.round(v / PU.sets) * PU.sets, PU.min, PU.max); h.run = 0; if (t && t.was) { t.was.n = h.n; t.was.run = 0; } }
+function puRunNow() { const h = puState(), t = todayKey(); return h.run > 0 && (h.last === t || h.last === addDays(t, -1)) ? h.run : 0; }
+const puToday = () => puState().rounds.filter(r => r.d === todayKey());
+let puEdit = false;
+function pushCard() {
+  if (!BY[PU.id]) return '';
+  const h = puState(), t = h.days[todayKey()], run = puRunNow(), R = puToday(), reps = Math.round(h.n / PU.sets);
+  const did = R.reduce((a, r) => a + (r.done || 0), 0);
+  const status = t ? `Today: ${did} push-ups in ${R.length} round${R.length > 1 ? 's' : ''} · ${t.r === 'full' ? 'full day' : 'not a full day yet'}` : `${run} of ${PU.need} full days in a row${h.auto ? '' : ' · increase off'}`;
+  return `<div class="card hang" style="margin:12px 16px 0"><div style="display:flex;align-items:center;gap:14px">${pic(PU.id)}<div class="info" style="min-width:0"><b>Daily push-ups · ${h.n}</b><span class="a">${PU.sets} × ${reps} · ${esc(BY[PU.id].name)}</span><em>${status}</em></div>
+    <button class="chk" data-act="puInfo" aria-pressed="${!!t}" aria-label="${t ? 'Done today' : 'Not done yet today'}" style="flex:none"><span>${ICON.check}</span></button></div>
+    <div class="frow" style="margin-top:10px"><button class="btn sm" data-act="puGo" style="flex:1">${t ? 'Do it again' : 'Start'}</button><a class="btn sm ghost" href="#pushups" style="flex:none">History</a><button class="btn sm ghost" data-act="puEdit" style="flex:none" aria-expanded="${puEdit}">Count</button></div>
+    ${puEdit ? `<div class="step" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px"><button class="btn sm ghost" data-act="puN" data-v="-6" aria-label="6 push-ups less (2 per set)">−6</button><b style="font-size:18px">${h.n}</b><button class="btn sm ghost" data-act="puN" data-v="6" aria-label="6 push-ups more (2 per set)">+6</button></div><p class="muted" style="font-size:12px;margin-top:6px;text-align:center">Changing the count starts the count of full days again.</p>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px"><span style="font-size:14px">Automatic increase<br><span class="muted" style="font-size:12px">+6 a day (2 per set) after ${PU.need} full days in a row, up to ${PU.max}</span></span><button class="btn sm ${h.auto ? '' : 'ghost'}" data-act="puAuto" aria-pressed="${h.auto}" style="flex:none;min-width:64px">${h.auto ? 'On' : 'Off'}</button></div>` : ''}</div>`;
+}
+function vPushups() {
+  const h = puState(), t = todayKey(), byDay = {};
+  h.rounds.forEach(r => { const o = byDay[r.d] = byDay[r.d] || { n: 0, q: 0, full: false }; o.n++; o.q += r.done || 0; o.full = o.full || r.r === 'full'; });
+  const days = Array.from({ length: 14 }, (_, i) => addDays(t, -i));
+  const dMax = Math.max(1, ...days.map(d => (byDay[d] || {}).q || 0));
+  const wkStart = k => addDays(k, -((dateOf(k).getDay() + 6) % 7));
+  const weeks = Array.from({ length: 8 }, (_, i) => addDays(wkStart(t), -7 * i));
+  const wk = weeks.map(w => { let q = 0; for (let i = 0; i < 7; i++) { const o = byDay[addDays(w, i)]; if (o) q += o.q; } return { w, q }; });
+  const wMax = Math.max(1, ...wk.map(x => x.q));
+  const bar = (v, m) => `<div style="height:8px;border-radius:4px;background:var(--soft);margin-top:4px"><div style="height:8px;border-radius:4px;background:var(--acc);width:${Math.round(100 * v / m)}%"></div></div>`;
+  const total = h.rounds.reduce((a, r) => a + (r.done || 0), 0);
+  return topBar() + `<header class="hero"><span class="tag">Daily push-ups</span><h1 class="sm">${h.n} a day</h1><p class="sub">${total} push-ups so far · ${puRunNow()} of ${PU.need} full days in a row · ${h.auto ? `goal ${PU.max} a day` : 'automatic increase off'}</p></header>
+    <div class="card" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">Last 14 days</h3><ul class="list">${days.map(d => { const o = byDay[d]; return `<li style="display:block"><div style="display:flex;justify-content:space-between"><span>${d === t ? 'Today' : nice(d)}</span><span class="muted">${o ? `${o.q} push-ups${o.full ? ' · full day' : ''}` : '—'}</span></div>${o ? bar(o.q, dMax) : ''}</li>`; }).join('')}</ul></div>
+    <div class="card" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">Per week</h3><ul class="list">${wk.map(x => `<li style="display:block"><div style="display:flex;justify-content:space-between"><span>Week of ${nice(x.w)}</span><span class="muted">${x.q ? x.q + ' push-ups' : '—'}</span></div>${x.q ? bar(x.q, wMax) : ''}</li>`).join('')}</ul></div>`;
+}
+function puStart() {
+  const h = puState(), it = { id: PU.id, type: 'reps', side: false, sets: PU.sets, reps: Math.round(h.n / PU.sets), hold: 0, step: 0, sess: 'pushup' };
+  startPlayer([it], { N: 'focus', kind: 'pushup', rest: PU.rest });
 }
 const amN = N => Math.max(1, N + (S.amOff || 0));
 const sessN = (N, sess) => sess === 'am' ? amN(N) : N;
@@ -537,7 +601,7 @@ function vToday() {
     ${!isToday ? `<div class="banner">Viewing ${nice(di.date)}<button data-act="day" data-n="${todayN()}">Back to today</button></div>` : ''}
     ${isToday && daysSince((lastCheckin() || {}).d) >= 14 ? `<a class="row" href="#checkin" style="text-decoration:none;color:inherit"><span class="ic">${ICON.target}</span><div><b>${lastCheckin() ? 'Check-in test due' : 'Take your first check-in test'}</b><span>4 quick tests set your level for each body area</span></div>${ICON.chev}</a>` : ''}
     ${isToday && daysSince((S.depth[S.depth.length - 1] || {}).d) >= 7 ? `<a class="row" href="#progress" style="text-decoration:none;color:inherit"><span class="ic">${ICON.ruler}</span><div><b>Log your split depth</b><span>Weekly measurement that sets your stretch holds</span></div>${ICON.chev}</a>` : ''}
-    ${isToday ? hangCard() + squatCard() : ''}
+    ${isToday ? hangCard() + squatCard() + pushCard() : ''}
     <div class="seg" role="group" aria-label="Session">
       <button data-act="sess" data-s="am" aria-pressed="${sess === 'am'}">AM<small>Mobility + splits</small></button>
       <button data-act="sess" data-s="pm" aria-pressed="${sess === 'pm'}">PM<small>Strength + tendons</small></button>
@@ -949,7 +1013,7 @@ function closeVideo() { clearTimeout(vidTimer); clearInterval(fbPoll); try { fbP
 
 /* ---------- player ---------- */
 let P = null;
-const daily = k => k === 'hang' || k === 'squat';
+const daily = k => k === 'hang' || k === 'squat' || k === 'pushup';
 function startPlayer(items, meta) {
   const Q = [];
   items.forEach((it, ii) => { const sides = it.side ? ['Right', 'Left'] : ['']; for (let s = 1; s <= it.sets; s++) sides.forEach(sd => Q.push({ it, ii, set: s, side: sd })); });
@@ -992,6 +1056,7 @@ function pLog(full) {
   const el = (Date.now() - P.workStart) / 1000;
   const ok = q.it.type === 'reps' ? full && el >= Math.max(4, q.it.reps * 1.2) : (full ? true : el >= q.it.hold * 0.8);
   P.done[q.ii] = P.done[q.ii] || 0;
+  if (P.meta.kind === 'pushup') { if (ok) P.ok[q.ii] = (P.ok[q.ii] || 0) + 1; P.done[q.ii]++; P.puDone = (P.puDone || 0) + (full ? Math.max(0, P.reps) : 0); return; }
   if (P.meta.kind === 'squat') { if (ok) P.ok[q.ii] = (P.ok[q.ii] || 0) + 1; P.done[q.ii]++; P.sqDone = (P.sqDone || 0) + (full ? Math.max(0, P.reps) : 0); return; }
   if (P.meta.kind === 'hang') { if (ok) P.ok[q.ii] = (P.ok[q.ii] || 0) + 1; P.done[q.ii]++; P.hangSec = (P.hangSec || 0) + (full ? q.it.hold : Math.min(q.it.hold, Math.round(el))); return; }
   /* The app only guesses here. You confirm each set on the rest screen, and only sets left as Done go to Progress. */
@@ -1096,6 +1161,14 @@ function setBox() {
 const rateBox = () => P && P.rate && BY[P.rate] ? `<div class="rate"><b>How was ${esc(BY[P.rate].name)}?</b><div class="chips"><button data-act="prate" data-v="easy">Too easy</button><button data-act="prate" data-v="right">Just right</button><button data-act="prate" data-v="hard">Too hard</button></div></div>` : '';
 function pDraw() {
   const el = $('player'); if (!P) return;
+  if (P.phase === 'fin' && P.meta.kind === 'pushup') {
+    const h = puState(), t = h.days[todayKey()], it = P.Q[0].it, all = (P.ok[0] || 0) >= PU.sets, did = P.puDone || 0;
+    el.innerHTML = `<div class="fin" style="display:block"><div class="big">Push-ups done</div><p class="muted">${esc(BY[it.id].name)} · ${did} of ${it.sets * it.reps}</p>
+      ${P.puRes ? `<p class="ok" style="font-size:18px">${P.puUp ? `Well done! 4 full days in a row. From now on: ${h.n} a day.` : P.puRes === 'full' ? (h.auto ? `Saved: all ${PU.sets} sets done. ${puRunNow()} of ${PU.need} full days in a row.` : `Saved: all ${PU.sets} sets done.`) : t && t.r === 'full' ? `Saved: cut short. Today still counts as a full day.` : `Saved: cut short. You stay at ${h.n} a day. One round with all ${PU.sets} sets today makes it a full day.`}</p>`
+        : `<div class="rate"><b>How did it go?</b><p class="muted" style="margin:4px 0 8px">${t ? `This is round ${puToday().length + 1} today. Every round is saved. ` : ''}${all ? `You pressed Done on all ${PU.sets} sets.` : 'Some sets were skipped or stopped early.'}</p></div><button class="btn" data-act="ppu" data-v="full" style="margin-top:12px">All ${PU.sets} sets done</button><button class="btn ghost" data-act="ppu" data-v="short" style="margin-top:12px">Cut short</button>`}
+      ${P.puRes ? '<button class="btn" data-act="pclose" style="margin-top:20px">Close</button>' : '<button class="btn sm ghost" data-act="pclose" style="margin:20px auto 0">Close without saving</button>'}</div>`;
+    return;
+  }
   if (P.phase === 'fin' && P.meta.kind === 'squat') {
     const h = sqState(), t = h.days[todayKey()], it = P.Q[0].it, all = (P.ok[0] || 0) >= SQ.sets, did = P.sqDone || 0;
     el.innerHTML = `<div class="fin" style="display:block"><div class="big">Squats done</div><p class="muted">${esc(BY[it.id].name)} · ${did} of ${it.sets * it.reps}</p>
@@ -1144,6 +1217,7 @@ $('player').addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || !P) return;
   const a = b.dataset.act;
   if (a === 'pclose') pClose();
+  else if (a === 'ppu') { if (!P.puRes) { P.puRes = b.dataset.v === 'full' ? 'full' : 'short'; const nw = new Date(), it = P.Q[0].it; P.puUp = puRecord(todayKey(), P.puRes, { t: pad(nw.getHours()) + ':' + pad(nw.getMinutes()), n: it.sets * it.reps, type: it.id, r: P.puRes, done: P.puRes === 'full' ? Math.max(P.puDone || 0, it.sets * it.reps) : (P.puDone || 0) }); save(); } pDraw(); }
   else if (a === 'psq') { if (!P.sqRes) { P.sqRes = b.dataset.v === 'full' ? 'full' : 'short'; const nw = new Date(), it = P.Q[0].it; P.sqUp = sqRecord(todayKey(), P.sqRes, { t: pad(nw.getHours()) + ':' + pad(nw.getMinutes()), n: it.sets * it.reps, type: it.id, r: P.sqRes, done: P.sqRes === 'full' ? Math.max(P.sqDone || 0, it.sets * it.reps) : (P.sqDone || 0) }); save(); } pDraw(); }
   else if (a === 'phang') { if (!P.hangRes) { P.hangRes = b.dataset.v === 'full' ? 'full' : 'short'; const nw = new Date(); P.hangUp = hangRecord(todayKey(), P.hangRes, { t: pad(nw.getHours()) + ':' + pad(nw.getMinutes()), n: P.Q[0].it.hold, r: P.hangRes, sec: P.hangSec || 0 }); save(); } pDraw(); }
   else if (a === 'prev') { P.rev[b.dataset.ii] = !P.rev[b.dataset.ii]; P.revT[b.dataset.ii] = true; pDraw(); }
@@ -1288,7 +1362,7 @@ function buildFocus() {
 }
 
 /* ---------- draw & routing ---------- */
-const VIEWS = { checkin: vCheckin, today: vToday, plan: vPlan, focus: vFocus, goals: vGoals, progress: vProgress, more: vMore, timer: vTimer, weight: vWeight, reminders: vReminders, martial: vMartial, library: vLibrary, setup: vSetup, routines: vRoutines, photos: vPhotos, hang: vHang, squats: vSquats };
+const VIEWS = { checkin: vCheckin, today: vToday, plan: vPlan, focus: vFocus, goals: vGoals, progress: vProgress, more: vMore, timer: vTimer, weight: vWeight, reminders: vReminders, martial: vMartial, library: vLibrary, setup: vSetup, routines: vRoutines, photos: vPhotos, hang: vHang, squats: vSquats, pushups: vPushups };
 function draw() {
   rollover();
   $('go').hidden = true;
@@ -1331,6 +1405,11 @@ document.addEventListener('click', ev => {
     }
     case 'settings': sheetSettings(); break;
     case 'hangGo': hangStart(); break;
+    case 'puGo': puStart(); break;
+    case 'puEdit': puEdit = !puEdit; draw(); break;
+    case 'puN': puSetN(puState().n + +d.v); save(); draw(); break;
+    case 'puAuto': { const h = puState(); h.auto = !h.auto; save(); draw(); toast(h.auto ? 'Automatic increase on.' : 'Automatic increase off. The count stays where it is.'); break; }
+    case 'puInfo': { const t = puState().days[todayKey()]; toast(t ? 'Push-ups done today.' : 'Press Start to do today\'s push-ups.'); break; }
     case 'sqGo': sqStart(); break;
     case 'sqEdit': sqEdit = !sqEdit; draw(); break;
     case 'sqN': sqSetN(sqState().n + +d.v); save(); draw(); break;
