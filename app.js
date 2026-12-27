@@ -103,8 +103,24 @@ function tone(f = 880, ms = 120, vol = .25, type = 'sine', when = 0) {
 }
 function say(t, soft) { try { if (S.sound !== 'On' || S.voice !== 'On' || !window.speechSynthesis) return; if (soft && speechSynthesis.speaking) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = S.vrate || 0.85; u.lang = 'en-GB'; speechSynthesis.speak(u); } catch (e) {} }
 const bell = (n = 1) => { for (let i = 0; i < n; i++) { tone(1568, 900, .22, 'sine', i * .35); tone(2350, 600, .1, 'sine', i * .35); tone(784, 1100, .12, 'triangle', i * .35); } };
-let wake = null;
-const keepAwake = async on => { try { if (on && !wake && navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); if (!on && wake) { await wake.release(); wake = null; } } catch (e) {} };
+/* Keep the screen on while a workout or the boxing timer runs.
+   The phone drops the lock whenever the app is hidden (a YouTube video in another tab, a message, the home button),
+   so the app remembers that it wants the lock and takes it again as soon as you come back or touch the screen. */
+let wake = null, wantWake = false, wakeBusy = false, wakeTry = 0;
+const takeWake = async () => {
+  if (!wantWake || wake || wakeBusy || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+  wakeBusy = true; wakeTry = Date.now();
+  try { const w = await navigator.wakeLock.request('screen'); if (!wantWake) { w.release().catch(() => {}); } else { wake = w; w.addEventListener('release', () => { if (wake === w) wake = null; }); } } catch (e) {}
+  wakeBusy = false;
+};
+const keepAwake = async on => {
+  wantWake = !!on;
+  if (on) return takeWake();
+  const w = wake; wake = null; if (w) { try { await w.release(); } catch (e) {} }
+};
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') takeWake(); });
+document.addEventListener('pointerdown', () => takeWake(), true);
+setInterval(() => { if (wantWake && !wake && Date.now() - wakeTry > 5000) takeWake(); }, 1000);
 
 /* ---------- programme ---------- */
 const LVL = { Beginner: 1, Intermediate: 1.15, Advanced: 1.3 };
@@ -112,7 +128,7 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
-const APPV = 'ff-36';
+const APPV = 'ff-37';
 /* Daily dead hang: 3 hangs of n seconds, 60 s rest. Every round is kept in S.hang.rounds ({ d, t, n, r, sec }).
    A day is a full day when any of its rounds was "All 3 full". 4 full days in a row add 5 s and start the count again.
    A day with only cut-short rounds keeps n and resets the count. A missed day breaks the row, so it never raises n.
