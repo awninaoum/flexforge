@@ -75,7 +75,7 @@ const DEF = { v: 2, start: todayKey(), sess: 'pm', rest: 20, restEx: 45, ready: 
   focus: { muscles: [], ex: [], min: 20, mode: 'muscles' }, adapt: {}, dayAdj: 1, efforts: [], effortMark: 0, checkins: [], rem: { on: false, am: '07:00', pm: '18:00', fired: {} },
   box: { rounds: 3, round: 120, rest: 60, prep: 10, calls: 'On' }, warmup: 'On', photos: [], vrate: 0.85, amOff: 0, rollK: '', carry: {},
   hang: { n: 30, run: 0, last: '', days: {}, rounds: [] }, squat: { n: 60, fmt: 4, run: 0, last: '', days: {}, rounds: [] },
-  pushup: { n: 30, auto: true, run: 0, last: '', days: {}, rounds: [] } };
+  pushup: { n: 33, auto: true, run: 0, last: '', days: {}, rounds: [] } };
 let S = structuredClone(DEF), storageOK = true;
 try {
   const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -128,7 +128,7 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
-const APPV = 'ff-37';
+const APPV = 'ff-38';
 /* Daily dead hang: 3 hangs of n seconds, 60 s rest. Every round is kept in S.hang.rounds ({ d, t, n, r, sec }).
    A day is a full day when any of its rounds was "All 3 full". 4 full days in a row add 5 s and start the count again.
    A day with only cut-short rounds keeps n and resets the count. A missed day breaks the row, so it never raises n.
@@ -195,9 +195,9 @@ function hangStart() {
   startPlayer([it], { N: 'focus', kind: 'hang', rest: HANG.rest });
 }
 /* Daily squats: n squats a day as 4 sets (n / 4 reps each), 60 s rest. Builds from 60 (4 x 15) to 200 (4 x 50).
-   4 full days in a row add 8 (2 reps to each set). The card is hidden on Nordic curl days,
+   4 full days in a row add 4 (1 rep to each set; was 8 before ff-38). The card is hidden on Nordic curl days,
    and a Nordic curl day does not break the row. The squat type changes each day (DAILY_SQUATS in library.js). */
-const SQ = { sets: 4, rest: 60, need: 4, step: 8, min: 8, max: 200 };
+const SQ = { sets: 4, rest: 60, need: 4, step: 4, min: 8, max: 200 };
 /* Counts are kept to whole reps per set (a multiple of 4). Before ff-34 the card was 5 sets (from 50): move up to at least 60. */
 const sqFix = n => clamp(Math.max(60, Math.round(n / SQ.sets) * SQ.sets), SQ.min, SQ.max);
 function sqState() {
@@ -245,7 +245,7 @@ function squatCard() {
   return `<div class="card hang" style="margin:12px 16px 0"><div style="display:flex;align-items:center;gap:14px">${pic(id)}<div class="info" style="min-width:0"><b>Daily squats · ${h.n}</b><span class="a">${SQ.sets} × ${reps} · ${esc(BY[id].name)}</span><em>${status}</em></div>
     <button class="chk" data-act="sqInfo" aria-pressed="${!!t}" aria-label="${t ? 'Done today' : 'Not done yet today'}" style="flex:none"><span>${ICON.check}</span></button></div>
     <div class="frow" style="margin-top:10px"><button class="btn sm" data-act="sqGo" style="flex:1">${t ? 'Do it again' : 'Start'}</button><a class="btn sm ghost" href="#squats" style="flex:none">History</a><button class="btn sm ghost" data-act="sqEdit" style="flex:none" aria-expanded="${sqEdit}">Count</button></div>
-    ${sqEdit ? `<div class="step" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px"><button class="btn sm ghost" data-act="sqN" data-v="-8" aria-label="8 squats less (2 per set)">−8</button><b style="font-size:18px">${h.n}</b><button class="btn sm ghost" data-act="sqN" data-v="8" aria-label="8 squats more (2 per set)">+8</button></div><p class="muted" style="font-size:12px;margin-top:6px;text-align:center">Changing the count starts the count of full days again.</p>` : ''}</div>`;
+    ${sqEdit ? `<div class="step" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px"><button class="btn sm ghost" data-act="sqN" data-v="-4" aria-label="4 squats less (1 per set)">−4</button><b style="font-size:18px">${h.n}</b><button class="btn sm ghost" data-act="sqN" data-v="4" aria-label="4 squats more (1 per set)">+4</button></div><p class="muted" style="font-size:12px;margin-top:6px;text-align:center">Changing the count starts the count of full days again.</p>` : ''}</div>`;
 }
 function vSquats() {
   const h = sqState(), t = todayKey(), byDay = {};
@@ -266,13 +266,15 @@ function sqStart() {
   const h = sqState(), id = sqType(), it = { id, type: 'reps', side: false, sets: SQ.sets, reps: Math.round(h.n / SQ.sets), hold: 0, step: 0, sess: 'squat' };
   startPlayer([it], { N: 'focus', kind: 'squat', rest: SQ.rest });
 }
-/* Daily push-ups: n push-ups a day as 3 sets (n / 3 reps each), 60 s rest. Builds from 30 (3 x 10) to 90 (3 x 30).
-   When the automatic increase is on, 4 full days in a row add 6 (2 reps to each set). A missed day breaks the row.
+/* Daily push-ups: n push-ups a day as 3 sets (n / 3 reps each), 60 s rest. Builds from 33 (3 x 11) to 90 (3 x 30).
+   When the automatic increase is on, 4 full days in a row add 3 (1 rep to each set; was 6 before ff-38). A missed day breaks the row.
    With it off, the count only changes with the Count buttons; full days are still counted and saved. */
-const PU = { sets: 3, rest: 60, need: 4, step: 6, min: 6, max: 90, id: 'regular-push-up' };
+const PU = { sets: 3, rest: 60, need: 4, step: 3, min: 6, max: 90, id: 'regular-push-up' };
 function puState() {
   const h = S.pushup && typeof S.pushup === 'object' ? S.pushup : (S.pushup = {});
-  if (!(h.n >= PU.min)) h.n = 30;
+  if (!(h.n >= PU.min)) h.n = 33;
+  /* ff-38: he now does 11 reps a set, so a count below 33 moves up to 33 once (history and the row of full days kept). */
+  if (!h.v38) { if (h.n < 33) { h.n = 33; const t = h.days && h.days[todayKey()]; if (t && t.was && t.was.n < 33) t.was.n = 33; } h.v38 = true; }
   if (typeof h.auto !== 'boolean') h.auto = true;
   if (!(h.run >= 0)) h.run = 0;
   if (typeof h.last !== 'string') h.last = '';
@@ -307,8 +309,8 @@ function pushCard() {
   return `<div class="card hang" style="margin:12px 16px 0"><div style="display:flex;align-items:center;gap:14px">${pic(PU.id)}<div class="info" style="min-width:0"><b>Daily push-ups · ${h.n}</b><span class="a">${PU.sets} × ${reps} · ${esc(BY[PU.id].name)}</span><em>${status}</em></div>
     <button class="chk" data-act="puInfo" aria-pressed="${!!t}" aria-label="${t ? 'Done today' : 'Not done yet today'}" style="flex:none"><span>${ICON.check}</span></button></div>
     <div class="frow" style="margin-top:10px"><button class="btn sm" data-act="puGo" style="flex:1">${t ? 'Do it again' : 'Start'}</button><a class="btn sm ghost" href="#pushups" style="flex:none">History</a><button class="btn sm ghost" data-act="puEdit" style="flex:none" aria-expanded="${puEdit}">Count</button></div>
-    ${puEdit ? `<div class="step" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px"><button class="btn sm ghost" data-act="puN" data-v="-6" aria-label="6 push-ups less (2 per set)">−6</button><b style="font-size:18px">${h.n}</b><button class="btn sm ghost" data-act="puN" data-v="6" aria-label="6 push-ups more (2 per set)">+6</button></div><p class="muted" style="font-size:12px;margin-top:6px;text-align:center">Changing the count starts the count of full days again.</p>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px"><span style="font-size:14px">Automatic increase<br><span class="muted" style="font-size:12px">+6 a day (2 per set) after ${PU.need} full days in a row, up to ${PU.max}</span></span><button class="btn sm ${h.auto ? '' : 'ghost'}" data-act="puAuto" aria-pressed="${h.auto}" style="flex:none;min-width:64px">${h.auto ? 'On' : 'Off'}</button></div>` : ''}</div>`;
+    ${puEdit ? `<div class="step" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px"><button class="btn sm ghost" data-act="puN" data-v="-3" aria-label="3 push-ups less (1 per set)">−3</button><b style="font-size:18px">${h.n}</b><button class="btn sm ghost" data-act="puN" data-v="3" aria-label="3 push-ups more (1 per set)">+3</button></div><p class="muted" style="font-size:12px;margin-top:6px;text-align:center">Changing the count starts the count of full days again.</p>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px"><span style="font-size:14px">Automatic increase<br><span class="muted" style="font-size:12px">+${PU.step} a day (1 per set) after ${PU.need} full days in a row, up to ${PU.max}</span></span><button class="btn sm ${h.auto ? '' : 'ghost'}" data-act="puAuto" aria-pressed="${h.auto}" style="flex:none;min-width:64px">${h.auto ? 'On' : 'Off'}</button></div>` : ''}</div>`;
 }
 function vPushups() {
   const h = puState(), t = todayKey(), byDay = {};
