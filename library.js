@@ -6,7 +6,7 @@
      name      what you see in the app
      category  what the exercise trains (the app groups and builds sessions by this)
      muscles   main muscles worked
-     type      reps | hold | stretch | time
+     type      reps | hold | stretch | time   (time = you keep moving for the time, e.g. mountain climbers)
      sets, reps, hold (seconds), side (1 = do each side: right, then left; 2 = alternate left and right inside each set)
      level     1 beginner, 2 intermediate, 3 advanced
      session   am | pm | any
@@ -229,7 +229,7 @@ butterfly-stretch,Butterfly stretch,Splits & flexibility,"Adductors, hips",stret
 seated-straddle-reach-l-shape-straddle,Seated straddle reach / L-shape straddle,Splits & flexibility,"Adductors, hips",stretch,2,,45,2,1,am,none,seated-straddle-reach-l-shape-straddle,2.3
 half-kneeling-quad-rectus-femoris-stretch,Half-kneeling quad / rectus femoris stretch,Splits & flexibility,"Hip flexors, quads",stretch,2,,45,1,1,am,none,half-kneeling-quad-rectus-femoris-stretch,2.3
 couch-stretch,Couch stretch,Splits & flexibility,"Hip flexors, quads",stretch,2,,45,1,1,am,none,couch-stretch,2.3
-prone-frog-quad-stretch-with-knee,Prone frog / quad stretch with knee drop,Splits & flexibility,"Adductors, hips",time,1,,45,1,1,am,none,prone-frog-quad-stretch-with-knee,2.3
+prone-frog-quad-stretch-with-knee,Prone frog / quad stretch with knee drop,Splits & flexibility,"Adductors, hips",hold,1,,45,1,1,am,none,prone-frog-quad-stretch-with-knee,2.3
 flat-back-toe-touch,Flat-back toe touch,Splits & flexibility,"Hamstrings, calves",time,1,,45,0,1,am,none,flat-back-toe-touch,2.3
 supine-hamstring-nerve-flossing,Supine hamstring nerve flossing,Hamstrings & posterior chain,"Hamstrings, calves",time,3,,30,1,1,am,none,supine-hamstring-nerve-flossing,4.5
 half-kneeling-hamstring-stretch,Half-kneeling hamstring stretch,Splits & flexibility,"Hamstrings, calves",stretch,2,,45,1,1,am,none,half-kneeling-hamstring-stretch,2.3
@@ -292,10 +292,10 @@ extended-hip-external-rotation-lifts,Extended hip external-rotation lifts,Hip mo
 90-90-leg-extension,90/90 leg extension,Hip mobility,"Hip rotators, glutes",reps,2,8,,1,1,am,none,90-90-leg-extension,2.3
 plate-overhead-90-90,Plate-overhead 90/90 (shin box),Hip mobility,Shins (tibialis),time,1,,45,2,1,am,box or bench; weight plate,plate-overhead-90-90,2.3
 seated-90-90-hip-rotation-with,Seated 90/90 hip rotation with hip lift,Hip mobility,"Hip rotators, glutes",reps,2,8,,1,1,am,none,seated-90-90-hip-rotation-with,2.3
-seated-90-90-front-shin-hug,Seated 90/90 front-shin hug,Hip mobility,Shins (tibialis),time,1,,45,1,1,am,none,seated-90-90-front-shin-hug,2.3
+seated-90-90-front-shin-hug,Seated 90/90 front-shin hug,Hip mobility,Shins (tibialis),hold,1,,45,1,1,am,none,seated-90-90-front-shin-hug,2.3
 seated-windshield-wiper-knee-drops,Seated windshield-wiper knee drops,Hip mobility,"Hips, hip flexors, glutes",time,1,,45,2,1,am,none,seated-windshield-wiper-knee-drops,2.3
 seated-internal-rotation-knee-to-knee,Seated internal rotation knee-to-knee,Hip mobility,"Hip rotators, glutes",time,1,,45,1,1,am,none,seated-internal-rotation-knee-to-knee,2.3
-seated-cross-knee-turndown,Seated cross-knee turndown,Hip mobility,"Hips, hip flexors, glutes",time,1,,45,1,1,am,none,seated-cross-knee-turndown,2.3
+seated-cross-knee-turndown,Seated cross-knee turndown,Hip mobility,"Hips, hip flexors, glutes",hold,1,,45,1,1,am,none,seated-cross-knee-turndown,2.3
 seated-hip-flexor-lift-offs-hip,Seated hip flexor lift-offs / hip flexor raises,Hip mobility,"Hip flexors, quads",reps,2,8,,1,1,am,none,seated-hip-flexor-lift-offs-hip,2.3
 seated-straight-leg-lifts-over-foam,Seated straight-leg lifts over foam roller,Hip mobility,"Hips, hip flexors, glutes",reps,2,8,,1,1,am,foam roller,seated-straight-leg-lifts-over-foam,2.3
 figure-4-rotations,"Figure-4 rotations (contours, extended contours)",Hip mobility,"Hip rotators, glutes",stretch,2,,45,1,1,am,none,figure-4-rotations,2.3
@@ -319,7 +319,7 @@ kneeling-overhead-reach-with-hip-extension,Kneeling overhead reach with hip exte
 kneeling-lateral-hip-shift,Kneeling lateral hip shift,Hip mobility,"Hips, hip flexors, glutes",time,1,,45,2,1,am,none,kneeling-lateral-hip-shift,2.3
 half-kneeling-to-side-lunge-shift,Half-kneeling to side-lunge shift,Hip mobility,"Quads, glutes, knees",reps,2,8,,1,1,am,none,half-kneeling-to-side-lunge-shift,2.3
 bench-straight-leg-hip-flexor-lift,Bench straight-leg hip flexor lift (psoas / TFL),Hip mobility,"Hip flexors, quads",reps,2,8,,1,1,am,box or bench,bench-straight-leg-hip-flexor-lift,2.3
-bench-supported-lateral-hip-opener,Bench-supported lateral hip opener,Hip mobility,"Hips, hip flexors, glutes",time,1,,45,1,1,am,box or bench,bench-supported-lateral-hip-opener,2.3
+bench-supported-lateral-hip-opener,Bench-supported lateral hip opener,Hip mobility,"Hips, hip flexors, glutes",hold,1,,45,1,1,am,box or bench,bench-supported-lateral-hip-opener,2.3
 lizard-lunge,"Lizard lunge (elbow drop, lateral lizard)",Hip mobility,"Quads, glutes, knees",stretch,2,,45,1,1,am,none,lizard-lunge,2.3
 lizard-to-frog-transition,Lizard to frog transition,Hip mobility,"Adductors, hips",stretch,2,,45,1,1,am,none,lizard-to-frog-transition,2.3
 low-lunge-with-hip-opener-hip,Low lunge with hip opener / hip-flexor reach,Hip mobility,"Quads, glutes, knees",reps,2,8,,1,1,am,none,low-lunge-with-hip-opener-hip,2.3
@@ -343,24 +343,24 @@ childs-pose,Child's pose,Spine & nerve glides,"Spine, lower back, nerves",stretc
 childs-pose-to-cobra,Child's pose to cobra,Spine & nerve glides,"Spine extension, hip flexors",stretch,2,,45,0,1,am,none,childs-pose-to-cobra,2.3
 cobra-upward-dog,Cobra / upward dog,Spine & nerve glides,"Spine extension, hip flexors",stretch,2,,45,0,1,am,none,cobra-upward-dog,2.3
 cobra-with-twists,Cobra with twists,Spine & nerve glides,"Spine extension, hip flexors",stretch,2,,45,2,1,am,none,cobra-with-twists,2.3
-downward-dog,Downward dog (incl. wide-stance walk),Spine & nerve glides,"Spine, lower back, nerves",time,1,,45,0,1,am,none,downward-dog,2.3
+downward-dog,Downward dog (incl. wide-stance walk),Spine & nerve glides,"Spine, lower back, nerves",hold,1,,45,0,1,am,none,downward-dog,2.3
 prone-press-up,Prone press-up (McKenzie extension),Spine & nerve glides,"Spine extension, hip flexors",reps,2,8,,0,1,am,none,prone-press-up,2.3
 side-press-ups,Side press-ups (hips shifted),Spine & nerve glides,"Spine extension, hip flexors",reps,2,8,,1,1,am,none,side-press-ups,2.3
 pillow-supported-prone-lumbar-extension,Pillow-supported prone lumbar extension,Spine & nerve glides,"Spine, lower back, nerves",reps,2,8,,0,1,am,none,pillow-supported-prone-lumbar-extension,2.3
 supine-lumbar-foam-roller-hold,Supine lumbar foam-roller hold,Spine & nerve glides,"Spine, lower back, nerves",stretch,2,,45,0,1,am,foam roller,supine-lumbar-foam-roller-hold,2.3
-supine-knee-to-chest,Supine knee-to-chest,Spine & nerve glides,"Spine, lower back, nerves",time,1,,45,0,1,am,none,supine-knee-to-chest,2.3
+supine-knee-to-chest,Supine knee-to-chest,Spine & nerve glides,"Spine, lower back, nerves",hold,1,,45,0,1,am,none,supine-knee-to-chest,2.3
 supine-knee-drop-twist,Supine knee-drop twist (lying spinal rotation),Spine & nerve glides,"Spine, lower back, nerves",reps,2,8,,2,1,am,none,supine-knee-drop-twist,2.3
 supine-starfish-rotation,Supine starfish rotation,Spine & nerve glides,"Spine, lower back, nerves",time,1,,45,1,1,am,none,supine-starfish-rotation,2.3
 quadruped-rocking,Quadruped rocking (rock back),Spine & nerve glides,"Spine, lower back, nerves",time,1,,45,0,1,am,none,quadruped-rocking,2.3
 crab-reach-tabletop-bridge-rotation,Crab reach / tabletop bridge rotation,Spine & nerve glides,"Glutes, hamstrings",reps,2,8,,1,1,am,box or bench,crab-reach-tabletop-bridge-rotation,2.3
 reverse-tabletop,"Reverse tabletop (and with hip rotation, single-leg raise)",Spine & nerve glides,"Lower abs, hip flexors",reps,2,8,,0,1,am,box or bench,reverse-tabletop,2.3
 bridge-wheel,Bridge / wheel (backbend),Spine & nerve glides,"Glutes, hamstrings",reps,2,8,,0,3,am,none,bridge-wheel,2.3
-standing-forward-bend,Standing forward bend (head to shins),Splits & flexibility,"Hamstrings, calves",time,1,,45,0,1,am,none,standing-forward-bend,2.3
+standing-forward-bend,Standing forward bend (head to shins),Splits & flexibility,"Hamstrings, calves",hold,1,,45,0,1,am,none,standing-forward-bend,2.3
 bent-knee-forward-fold-ragdoll,Bent-knee forward fold / ragdoll,Splits & flexibility,"Hamstrings, calves",stretch,2,,45,0,1,am,none,bent-knee-forward-fold-ragdoll,2.3
 squat-to-stand,Squat-to-stand (hands under feet),Spine & nerve glides,"Quads, glutes, knees",reps,2,8,,0,1,am,none,squat-to-stand,2.3
 rolling-back-to-pike-stretch,Rolling back to pike stretch,Splits & flexibility,"Hamstrings, hip flexors, adductors",stretch,2,,45,0,1,am,none,rolling-back-to-pike-stretch,2.3
 worlds-greatest-stretch,World's greatest stretch,Spine & nerve glides,"Spine, lower back, nerves",stretch,2,,45,1,1,am,none,worlds-greatest-stretch,2.3
-wide-stance-side-bend-with-overhead,Wide-stance side bend with overhead reach,Spine & nerve glides,"Spine, lower back, nerves",time,1,,45,1,1,am,none,wide-stance-side-bend-with-overhead,2.3
+wide-stance-side-bend-with-overhead,Wide-stance side bend with overhead reach,Spine & nerve glides,"Spine, lower back, nerves",hold,1,,45,1,1,am,none,wide-stance-side-bend-with-overhead,2.3
 seated-slump-sciatic-nerve-glide,Seated slump sciatic nerve glide,Spine & nerve glides,"Nerves, hamstrings",time,1,,45,1,1,am,none,seated-slump-sciatic-nerve-glide,2.3
 seated-banded-sciatic-nerve-glide,Seated banded sciatic nerve glide,Spine & nerve glides,"Nerves, hamstrings",time,1,,45,1,1,am,resistance band,seated-banded-sciatic-nerve-glide,2.3
 sciatic-nerve-floss,Sciatic nerve floss (supine),Spine & nerve glides,"Nerves, hamstrings",time,1,,45,1,1,am,none,sciatic-nerve-floss,2.3
@@ -374,7 +374,7 @@ sphinx-pose,Sphinx pose,Spine & nerve glides,"Spine extension, hip flexors",stre
 puppy-pose,Puppy pose,Spine & nerve glides,"Spine, lower back, nerves",stretch,2,,45,0,1,am,none,puppy-pose,2.3
 supine-bridge-holding-ankles,Supine bridge holding ankles,Spine & nerve glides,"Glutes, hamstrings",hold,3,,30,0,1,am,none,supine-bridge-holding-ankles,2.3
 bow-pose,Bow pose,Spine & nerve glides,"Spine extension, hip flexors",stretch,2,,45,0,3,am,none,bow-pose,2.3
-seated-cross-legged-side-lean,Seated cross-legged side lean,Spine & nerve glides,"Spine, lower back, nerves",time,1,,45,1,1,am,none,seated-cross-legged-side-lean,2.3
+seated-cross-legged-side-lean,Seated cross-legged side lean,Spine & nerve glides,"Spine, lower back, nerves",hold,1,,45,1,1,am,none,seated-cross-legged-side-lean,2.3
 kneeling-forward-fold-with-hands-behind,Kneeling forward fold with hands behind head,Splits & flexibility,"Hamstrings, calves",stretch,2,,45,0,1,am,none,kneeling-forward-fold-with-hands-behind,2.3
 45-degree-back-extension,45-degree back extension,Hamstrings & posterior chain,"Hamstrings, glutes, lower back",reps,3,10,,0,1,pm,none,45-degree-back-extension,4.5
 barbell-good-morning,Barbell good morning,Hamstrings & posterior chain,"Hamstrings, glutes, lower back",reps,3,10,,0,2,pm,barbell,barbell-good-morning,4.5
@@ -530,6 +530,107 @@ daily-squat-pulse,Squats with 2 bottom pulses,Daily squats,"Quads, glutes, knees
 daily-squat-narrow,Narrow-stance squats,Daily squats,"Quads, glutes, knees",reps,4,15,,0,1,any,none,squats,5
 daily-squat-wide,Wide-stance squats,Daily squats,"Quads, glutes, adductors",reps,4,15,,0,1,any,none,squats,5
 `;
+
+/* KEEP MOVING: exercises done for a time where you keep moving (circles, rocks, flows, walks, taps).
+   The app shows "45 s, keep moving" and the big word MOVE for these, and "hold 45 s" / HOLD for every other timed exercise.
+   Every "time" exercise is moving; the extra ones below are "hold" or "stretch" exercises that are really movements.
+   To change one, add or remove its id here. */
+const KEEP_MOVING = `
+standing-radial-nerve-glide-with-head
+arm-circles
+plank-shoulder-taps
+piked-shoulder-taps
+plank-cross-body-reaches
+bear-to-plank-shoulder-circles
+wrist-circles
+kneeling-wrist-rocks-forward-back
+fingers-to-index-side-rocks
+back-of-hand-wrist-rocks-and
+kneeling-forearm-to-palm-walk-ups
+ball-roll-forearm-nerve-glides
+fist-punches-into-rice-sand-bucket
+staff-stick-spinning-drills
+farmers-walk
+bear-hug-walk
+forearm-plank-hip-dips
+forearm-plank-knee-tuck
+plank-spiderman
+plank-cross-body-knee-to-elbow
+bear-plank-knee-to-elbow
+side-plank-crunch-knee-tuck
+seated-flutter-kicks
+mountain-climbers
+plank-knee-slides
+pigeon-glute-glide
+jumping-split-squats
+tabletop-groin-rocks
+dynamic-frog-rocks
+flat-back-toe-touch
+supine-hamstring-nerve-flossing
+banded-lateral-monster-walk
+90-90-hip-switches
+plate-overhead-90-90
+seated-windshield-wiper-knee-drops
+seated-internal-rotation-knee-to-knee
+side-to-side-hip-opener
+straight-leg-hip-hinge-in-tabletop
+standing-foot-on-chair-hip-opener
+standing-hip-control-over-and-back
+standing-hip-cars-knee-circles
+kneeling-lateral-hip-shift
+crawling-hip-opener
+frog-rocks
+deep-squat-knee-taps-with-external
+seated-stick-assisted-hip-rotation
+kneeling-90-90-shift
+cat-cow
+supine-starfish-rotation
+quadruped-rocking
+seated-slump-sciatic-nerve-glide
+seated-banded-sciatic-nerve-glide
+sciatic-nerve-floss
+prone-scorpion-big-circles
+standing-backbend-reach
+jumping-jacks
+toe-jumps
+leg-kicks
+pistons
+ghost-taps
+front-switches
+lateral-crawl-shuffles
+caterpillar-inchworm
+bear-crawl-to-crab-reach
+crab-beast-flow-with-kick-through
+underswitch-to-crab-with-leg-extension
+side-kick-through-crab-reach-flow
+heavy-bag-straight-punch-technique
+heavy-bag-punches
+knuckle-and-fist-conditioning
+bear-crawl
+glute-bridge-march
+dumbbell-suitcase-carry
+guard-leg-circles
+crab-walk
+dead-hang-leg-swings
+kneeling-forearm-to-fist-plank-walk
+weight-plate-pinch-hold-and-flips
+bat-club-leverage-wrist-rotation
+standing-single-leg-balance-hip-circles
+horse-stance-side-split-slides
+standing-single-leg-balance-with-kick
+floor-straddle-press-ups-toward-handstand
+crow-to-tripod-headstand-press
+plank-press
+straddle-compression-lifts
+pancake-good-morning
+childs-pose-walkouts
+figure-4-rotations
+lizard-to-frog-transition
+childs-pose-to-cobra
+cobra-with-twists
+rolling-back-to-pike-stretch
+worlds-greatest-stretch
+`.trim().split(/\s+/);
 
 /* ------------------------------------------------------------------
    16-WEEK PROGRAMME
