@@ -61,7 +61,7 @@ const EX = (() => {
   return rows.map(r => {
     const o = {}; head.forEach((h, i) => o[h] = (r[i] || '').trim());
     return { id: o.id, name: o.name, cat: o.category, mus: o.muscles, type: o.type || 'reps', sets: +o.sets || 1, reps: +o.reps || 0, hold: +o.hold || 0,
-      side: o.side === '1', level: +o.level || 1, session: o.session || 'any', eq: (o.equipment || 'none').split(';').map(s => s.trim()).filter(Boolean),
+      side: o.side === '1', alt: o.side === '2', level: +o.level || 1, session: o.session || 'any', eq: (o.equipment || 'none').split(';').map(s => s.trim()).filter(Boolean),
       img: o.image || o.id, met: +o.met || 3.5 };
   }).filter(e => e.id && e.name);
 })();
@@ -128,7 +128,7 @@ const TOTAL = 112;
 const todayN = () => Math.max(1, daysBetween(S.start, todayKey()) + 1);
 /* Catch-up: each part (AM stretching, PM strength) only moves to the next programme day once every exercise in it is ticked.
    PM follows S.start (the date of Day 1 is pushed later when strength is not finished); AM is S.amOff days ahead/behind PM. */
-const APPV = 'ff-38';
+const APPV = 'ff-39';
 /* Daily dead hang: 3 hangs of n seconds, 60 s rest. Every round is kept in S.hang.rounds ({ d, t, n, r, sec }).
    A day is a full day when any of its rounds was "All 3 full". 4 full days in a row add 5 s and start the count again.
    A day with only cut-short rounds keeps n and resets the count. A missed day breaks the row, so it never raises n.
@@ -464,7 +464,7 @@ function pool(cat, sess, ph, filter) {
 }
 function dose(e, ph) {
   const m = (LVL[S.level] || 1) * (S.dayAdj || 1), st = S.adapt[e.id] ? S.adapt[e.id].step : 0, am = 1 + .15 * st;
-  const it = { id: e.id, type: e.type, side: e.side, sets: clamp(e.sets + (ph ? ph.setsAdd : 0), 1, 5), reps: 0, hold: 0, step: st };
+  const it = { id: e.id, type: e.type, side: e.side, alt: e.alt, sets: clamp(e.sets + (ph ? ph.setsAdd : 0), 1, 5), reps: 0, hold: 0, step: st };
   if (e.type === 'reps') it.reps = Math.max(1, Math.round(e.reps * (ph ? ph.repsMul : 1) * m * am));
   else if (e.cat === 'Splits & flexibility' || (e.type === 'stretch' && areaOf(e.cat) === 'flex')) { const fl = flexLevelFor() || 1; it.hold = r5((e.hold + 15 * (fl - 1)) * am); }
   else it.hold = r5(e.hold * (ph ? ph.holdMul : 1) * m * am);
@@ -493,7 +493,7 @@ function planFor(N, sess) {
   return out.map(it => (it.sess = sess, it.N = N, it));
 }
 const itemsFor = (N, sess) => sess === 'all' ? planFor(amN(N), 'am').concat(planFor(N, 'pm')) : planFor(sessN(N, sess), sess);
-const quick = (id, hold, sess) => { const e = BY[id]; return { id, type: e.type, side: e.side, sets: 1, reps: e.type === 'reps' ? Math.min(e.reps || 8, 10) : 0, hold: e.type === 'reps' ? 0 : hold, step: 0, sess }; };
+const quick = (id, hold, sess) => { const e = BY[id]; return { id, type: e.type, side: e.side, alt: e.alt, sets: 1, reps: e.type === 'reps' ? Math.min(e.reps || 8, 10) : 0, hold: e.type === 'reps' ? 0 : hold, step: 0, sess }; };
 const WRISTY = /fingertip|handstand|planche|crow|frog-stand|pike-hold|pike-push-up|90-degree-hold|elbow-lever|l-sit|straddle-sit|underbalance/;
 const wristDay = N => typeof WRIST_PREP !== 'undefined' && planFor(N, 'pm').some(it => WRISTY.test(it.id));
 function wrapFor(N, sess) {
@@ -511,7 +511,7 @@ const kcal = items => Math.round(items.reduce((a, it) => a + BY[it.id].met * S.w
 /* Longer rest when a new main exercise starts. Warm-up, cool-down and quick routines keep the short rest. */
 const exRest = it => it && ['warm', 'cool', 'routine'].includes(it.sess) ? S.rest : (S.restEx || 45);
 const mins = items => Math.max(1, Math.round(items.reduce((a, it) => a + itemSec(it) + exRest(it), 0) / 60));
-const amt = it => (it.sets > 1 ? it.sets + ' × ' : '') + (it.type === 'reps' ? it.reps + ' reps' : fmtT(it.hold) + (it.hold >= 60 ? '' : 's')) + (it.side ? ' / side' : '') + (S.load && S.load[it.id] ? ' · ' + S.load[it.id] + ' kg' : '');
+const amt = it => (it.sets > 1 ? it.sets + ' × ' : '') + (it.type === 'reps' ? it.reps + ' reps' : fmtT(it.hold) + (it.hold >= 60 ? '' : 's')) + (it.side ? ' / side' : it.alt ? ' · alternate sides' : '') + (S.load && S.load[it.id] ? ' · ' + S.load[it.id] + ' kg' : '');
 
 /* ---------- logs & progress ---------- */
 const best = (id, f) => S.logs.reduce((m, l) => l.ex === id && l[f] ? Math.max(m, l[f]) : m, 0);
@@ -1043,9 +1043,10 @@ function describe(q, full) {
   const it = q.it, e = BY[it.id], kg = S.load[it.id];
   const target = it.type === 'reps' ? `${it.reps} reps` : `hold ${it.hold >= 60 ? Math.floor(it.hold / 60) + ' minute' + (it.hold >= 120 ? 's' : '') + (it.hold % 60 ? ' ' + (it.hold % 60) + ' seconds' : '') : it.hold + ' seconds'}`;
   const side = q.side ? `, ${q.side.toLowerCase()} side` : '';
-  if (!full) return `Set ${q.set} of ${it.sets}${side}. ${target}.`;
+  const alt = it.alt ? ', alternate left and right' : '';
+  if (!full) return `Set ${q.set} of ${it.sets}${side}. ${target}${alt}.`;
   const p = typeof POSES !== 'undefined' && POSES[it.id];
-  return `${e.name}. ${it.sets > 1 ? it.sets + ' sets of ' : ''}${target}${it.side ? ' each side' : ''}${kg ? ', ' + kg + ' kilos' : ''}${side}.` + (p ? ` Start: ${p[0]}. Then: ${p[1]}.`.replace(/\bher\b/g, 'your').replace(/\bshe is /g, 'you are ') : '');
+  return `${e.name}. ${it.sets > 1 ? it.sets + ' sets of ' : ''}${target}${it.side ? ' each side' : ''}${alt}${kg ? ', ' + kg + ' kilos' : ''}${side}.` + (p ? ` Start: ${p[0]}. Then: ${p[1]}.`.replace(/\bher\b/g, 'your').replace(/\bshe is /g, 'you are ') : '');
 }
 function vSample() { const id = BY['goblet-squat'] ? 'goblet-squat' : EX[0].id; const it = dose(BY[id], dayInfo(todayN()).ph); say(describe({ it, set: 1, side: '' }, true) + ' Three, two, one. Halfway.'); }
 function pSpeak() {
@@ -1127,7 +1128,7 @@ function pTick() {
   const it = P.Q[P.i].it;
   if (P.phase === 'work' && it.type !== 'reps' && it.hold >= 10 && left === Math.floor(it.hold / 2)) {
     tone(660, 160, .3); tone(990, 260, .3, 'sine', .18); say('Halfway');
-    const lb = document.querySelector('#player .plabel'); if (lb) { lb.textContent = 'HALFWAY'; setTimeout(() => { if (lb.isConnected && P && P.phase === 'work') lb.textContent = ''; }, 2500); }
+    const lb = document.querySelector('#player .pword'); if (lb) { lb.textContent = 'HALFWAY'; setTimeout(() => { if (lb.isConnected && P && P.phase === 'work' && !P.paused) lb.textContent = 'HOLD'; }, 2500); }
   }
   const b = $('pbig'); if (b) b.textContent = fmtT(left);
 }
@@ -1214,7 +1215,15 @@ function pDraw() {
   const q = P.Q[P.i], show = P.phase === 'rest' || P.phase === 'ready' ? q : q, e = BY[show.it.id];
   const nx = P.Q.slice(P.i + 1).find(x => x.ii !== q.ii) || null;
   const isReps = P.phase === 'work' && q.it.type === 'reps';
-  const label = P.paused ? 'PAUSED' : P.cd ? 'STARTING IN' : { ready: 'GET READY', rest: P.newEx ? 'NEXT EXERCISE' : 'REST · NEXT SET', switch: 'SWITCH SIDES', work: q.it.sess === 'warm' ? 'WARM-UP' : q.it.sess === 'cool' ? 'COOL-DOWN' : '' }[P.phase];
+  /* One big word says what the clock is counting: HOLD or GO (your exercise, orange), or REST, GET READY, SWITCH SIDES (a pause, green). */
+  const word = P.paused ? 'PAUSED' : P.cd ? 'STARTING IN' : { ready: 'GET READY', rest: 'REST', switch: 'SWITCH SIDES', work: q.it.type === 'reps' ? 'GO' : 'HOLD' }[P.phase];
+  const sub = P.paused || P.cd ? '' : P.phase === 'rest' ? (P.newEx ? 'next exercise coming' : 'next set coming') : P.phase === 'switch' ? 'now the ' + q.side.toLowerCase() + ' side' : P.phase === 'work' ? (q.it.sess === 'warm' ? 'warm-up' : q.it.sess === 'cool' ? 'cool-down' : '') : '';
+  const label = `<span class="pword">${word}</span>${sub ? `<small>${sub}</small>` : ''}`;
+  const tgt = q.it.type !== 'reps' ? 'hold ' + (q.it.hold < 60 ? q.it.hold + ' s' : fmtT(q.it.hold) + ' min') : q.it.reps + ' reps';
+  const sideTxt = q.side ? q.side + ' side' : q.it.alt ? 'Alternate left and right' : '';
+  const meta = P.phase === 'work'
+    ? `${sideTxt ? '<b class="pside">' + sideTxt + '</b> · ' : ''}Set ${q.set} of ${q.it.sets} · ${tgt}`
+    : `<b>Up next:</b> ${q.side ? q.side.toLowerCase() + ' side, ' : ''}set ${q.set} of ${q.it.sets}, ${tgt}${q.it.alt ? ', alternate left and right' : ''}`;
   const big = isReps ? '×' + P.reps : fmtT(P.left);
   const pz = `<button data-act="ppause" aria-label="${P.paused ? 'Resume' : 'Pause'}">${P.paused ? ICON.play : ICON.pause}</button>`;
   const ctrl = P.phase === 'rest' || P.phase === 'switch' || P.phase === 'ready'
@@ -1223,8 +1232,8 @@ function pDraw() {
   el.className = 'player open ' + P.phase + (P.phase === 'rest' && P.newEx ? ' newex' : '');
   el.innerHTML = `<div class="pbar">${P.Q.map((_, i) => `<i class="${i < P.i ? 'd' : ''}"></i>`).join('')}</div>
     <div class="ptop"><button data-act="pclose" aria-label="Close">${ICON.close}</button><span>${P.i + 1} / ${P.Q.length} <button data-act="psay" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">How to</button>${vidOf(P.Q[P.i].it.id) ? `<button data-act="pvid" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px">▶ Video</button>` : `<a href="${ytFind(P.Q[P.i].it.id)}" target="_blank" rel="noopener" class="btn sm ghost" style="display:inline-flex;height:32px;margin-left:6px;text-decoration:none">▶ Video</a>`}</span><button data-act="pmute" aria-label="Sound">${S.sound === 'On' ? ICON.snd : ICON.mute}</button></div>
-    ${pic(e.id, 'stage')}<div class="plabel">${label}</div><div class="pname">${esc(e.name)}</div>
-    <div class="pmeta">${q.side ? q.side + ' side · ' : ''}Set ${q.set} of ${q.it.sets}${q.it.type !== 'reps' ? ' · hold ' + fmtT(q.it.hold) + (q.it.hold < 60 ? 's' : '') : ' · ' + q.it.reps + ' reps'}</div>
+    ${pic(e.id, 'stage')}<div class="plabel${P.paused ? ' paused' : ''}">${label}</div><div class="pname">${esc(e.name)}</div>
+    <div class="pmeta${P.phase === 'work' ? '' : ' up'}">${meta}</div>
     <div class="pbig" id="pbig">${big}</div>
     ${isReps ? '<div class="step"><button data-act="pminus" aria-label="One less rep">−</button><span class="muted">reps done</span><button data-act="pplus" aria-label="One more rep">+</button></div>' : ''}
     ${isLoaded(e) && P.phase !== 'rest' ? `<div class="step"><button data-act="pkg" data-v="-1" aria-label="Less weight">−</button><span class="muted"><b style="color:var(--ink)" id="pkgv">${S.load[e.id] || 0} kg</b> weight</span><button data-act="pkg" data-v="1" aria-label="More weight">+</button></div>` : ''}
