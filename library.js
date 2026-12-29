@@ -510,19 +510,19 @@ sprawl,Sprawl,Jiu-jitsu,"Hips, core, shoulders",reps,3,10,,0,1,pm,none,sprawl,8
 guard-leg-circles,Guard leg circles (guard retention),Jiu-jitsu,"Hip flexors, core, adductors",time,3,,30,0,1,pm,none,guard-leg-circles,5
 hip-heist,Hip heist (seated base switch),Jiu-jitsu,"Hips, core, shoulders",reps,3,8,,1,1,pm,none,hip-heist,6
 crab-walk,Crab walk,Jiu-jitsu,"Triceps, glutes, shoulders",time,3,,30,0,1,pm,none,crab-walk,6
-eight-count-bodybuilder-burpee,8-count bodybuilder burpee,"Power, speed & conditioning","Full body, conditioning",reps,3,8,,0,2,pm,none,,8
-90-degree-bar-hang,90-degree bar hang (flexed-arm hang),Pull,"Lats, biceps, grip",hold,3,,10,0,2,pm,pull-up bar,,4
+eight-count-bodybuilder-burpee,8-count bodybuilder burpee,"Power, speed & conditioning","Full body, conditioning",reps,3,8,,0,2,pm,none,eight-count-bodybuilder-burpee,8
+90-degree-bar-hang,90-degree bar hang (flexed-arm hang),Pull,"Lats, biceps, grip",hold,3,,10,0,2,pm,pull-up bar,90-degree-bar-hang,4
 chest-to-wall-underbalance-shift,Chest-to-wall underbalance shift,Skills,"Shoulders, wrists, core",reps,3,5,,0,2,pm,wall,,4
-prayer-press,Prayer press (palms together isometric),Isometric holds,"Chest, front shoulders, triceps",hold,3,,10,0,1,pm,none,,3
-sanchin-stance-hold,Sanchin stance tension hold,Isometric holds,"Whole-body tension, tendons",hold,3,,30,1,1,pm,none,,3.5
-tai-sabaki-footwork,Tai sabaki footwork (solo judo turns),"Lower leg, ankles & feet","Feet, ankles, hips, balance",reps,3,10,,2,1,pm,none,,4
-quarter-squat-hold,Quarter-squat hold (Bruce Lee),Tendons,"Quads, patellar tendon",hold,3,,10,0,1,pm,none,,3.5
-morning-full-body-tensing,Morning full-body tensing (Bruce Lee),Tendons,"Legs, abs, whole-body tension",hold,3,,10,0,1,any,none,,2
-tree-uprooting-embrace,Tree-uprooting embrace (Shaolin hold),Isometric holds,"Chest, arms, upper back, core",hold,3,,25,0,1,pm,none,,3
-twin-lock-forearm-press,Twin lock forearm press (Shaolin hold),Isometric holds,"Forearms, wrists, chest, shoulders",hold,3,,20,0,1,pm,none,,3
-iron-hand-towel-press,Iron hand towel press (Shaolin hold),Tendons,"Hands, fingers, wrists, forearms",hold,2,,20,1,1,pm,none,,2.5
-single-leg-iron-bridge-hold,Single-leg iron bridge hold (Shaolin),Glutes,"Glutes, hamstrings, lower back",hold,3,,20,1,1,pm,none,,3
-arms-forward-hold,Arms forward hold (Shaolin),Upper back & posture,"Shoulders, upper back",hold,3,,30,0,1,any,none,,2.5
+prayer-press,Prayer press (palms together isometric),Isometric holds,"Chest, front shoulders, triceps",hold,3,,10,0,1,pm,none,prayer-press,3
+sanchin-stance-hold,Sanchin stance tension hold,Isometric holds,"Whole-body tension, tendons",hold,3,,30,1,1,pm,none,sanchin-stance-hold,3.5
+tai-sabaki-footwork,Tai sabaki footwork (solo judo turns),"Lower leg, ankles & feet","Feet, ankles, hips, balance",reps,3,10,,2,1,pm,none,tai-sabaki-footwork,4
+quarter-squat-hold,Quarter-squat hold (Bruce Lee),Tendons,"Quads, patellar tendon",hold,3,,10,0,1,pm,none,quarter-squat-hold,3.5
+morning-full-body-tensing,Morning full-body tensing (Bruce Lee),Tendons,"Legs, abs, whole-body tension",hold,3,,10,0,1,any,none,morning-full-body-tensing,2
+tree-uprooting-embrace,Tree-uprooting embrace (Shaolin hold),Isometric holds,"Chest, arms, upper back, core",hold,3,,25,0,1,pm,none,tree-uprooting-embrace,3
+twin-lock-forearm-press,Twin lock forearm press (Shaolin hold),Isometric holds,"Forearms, wrists, chest, shoulders",hold,3,,20,0,1,pm,none,twin-lock-forearm-press,3
+iron-hand-towel-press,Iron hand towel press (Shaolin hold),Tendons,"Hands, fingers, wrists, forearms",hold,2,,20,1,1,pm,none,iron-hand-towel-press,2.5
+single-leg-iron-bridge-hold,Single-leg iron bridge hold (Shaolin),Glutes,"Glutes, hamstrings, lower back",hold,3,,20,1,1,pm,none,single-leg-iron-bridge-hold,3
+arms-forward-hold,Arms forward hold (Shaolin),Upper back & posture,"Shoulders, upper back",hold,3,,30,0,1,any,none,arms-forward-hold,2.5
 daily-squat-full,Full-depth squats,Daily squats,"Quads, glutes, knees",reps,4,15,,0,1,any,none,squats,5
 daily-squat-slow,Slow-lowering squats (3 s down),Daily squats,"Quads, glutes, knees",reps,4,15,,0,1,any,none,squats,5
 daily-squat-tempo,Tempo squats (2 s down · 2 s up),Daily squats,"Quads, glutes, knees",reps,4,15,,0,1,any,none,squats,5
